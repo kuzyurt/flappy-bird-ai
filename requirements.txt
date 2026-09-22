@@ -1,0 +1,9 @@
+pygame==2.6.1
+numpy>=1.24.3
+stable-baselines3[extra]>=2.7.0
+gymnasium>=1.2.0
+matplotlib>=3.10.0
+tensorboard>=2.20.0
+# only needed to rebuild the demo video / gifs
+imageio>=2.30
+imageio-ffmpeg>=0.4

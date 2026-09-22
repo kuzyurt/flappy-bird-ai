@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Flappy AI">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="msapplication-TileColor" content="#3b82f6">
+    <meta name="msapplication-config" content="browserconfig.xml">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Favicon and App Icons -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyIDJDMTMuMSAyIDE0IDIuOSAxNCA0VjhIMThDMTkuMSA4IDIwIDguOSAyMCAxMFYxNEgxNlYxOEMxNiAxOS4xIDE1LjEgMjAgMTQgMjBIMTBWMTZINkM0LjkgMTYgNCAxNS4xIDQgMTRWMTBDNCA4LjkgNC45IDggNiA4SDEwVjRDMTAgMi45IDEwLjkgMiAxMiAyWiIgZmlsbD0iIzNiODJmNiIvPgo8L3N2Zz4=">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDE4MCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiByeD0iMjAiIGZpbGw9IiMzYjgyZjYiLz4KPHN2ZyB4PSI0NSIgeT0iNDUiIHdpZHRoPSI5MCIgaGVpZ2h0PSI5MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Ik0xMiAyQzEzLjEgMiAxNCAyLjkgMTQgNFY4SDE4QzE5LjEgOCAyMCA4LjkgMjAgMTBWMTRIMTZWMThDMTYgMTkuMSAxNS4xIDIwIDE0IDIwSDEwVjE2SDZDNC45IDE2IDQgMTUuMSA0IDE0VjEwQzQgOC45IDQuOSA4IDYgOEgxMFY0QzEwIDIuOSAxMC45IDIgMTIgMloiLz4KPHN2Zz4KPC9zdmc+">
+    
+    <!-- SEO and Social Media -->
+    <meta name="description" content="Experience advanced deep reinforcement learning in action. Watch as our DQN agent navigates through obstacles with superhuman precision.">
+    <meta name="keywords" content="flappy bird, AI, machine learning, deep learning, reinforcement learning, DQN, neural network, game">
+    <meta name="author" content="Flappy Bird AI Team">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Flappy Bird AI - Neural Network Powered">
+    <meta property="og:description" content="Experience advanced deep reinforcement learning in action with our DQN agent">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="./flappy_bird_mobile.html">
+    <meta property="og:image" content="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI2MzAiIHZpZXdCb3g9IjAgMCAxMjAwIDYzMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNjMwIiBmaWxsPSIjMGEwYTBhIi8+Cjx0ZXh0IHg9IjYwMCIgeT0iMzE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSIgZm9udC1zaXplPSI0OCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPkZsYXBweSBCaXJkIEFJPC90ZXh0Pgo8L3N2Zz4=">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Flappy Bird AI - Neural Network Powered">
+    <meta name="twitter:description" content="Experience advanced deep reinforcement learning in action with our DQN agent">
+    <meta name="twitter:image" content="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI2MzAiIHZpZXdCb3g9IjAgMCAxMjAwIDYzMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNjMwIiBmaWxsPSIjMGEwYTBhIi8+Cjx0ZXh0IHg9IjYwMCIgeT0iMzE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSIgZm9udC1zaXplPSI0OCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPkZsYXBweSBCaXJkIEFJPC90ZXh0Pgo8L3N2Zz4=">
+    
+    <title>Flappy Bird AI - Mobile Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.14.0/dist/ort.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4facfe;
+            --accent-color: #00f2fe;
+            --dark-bg: #0f172a;
+            --dark-surface: #1e293b;
+            --dark-surface-elevated: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --border-radius: 16px;
+            --border-radius-sm: 12px;
+            --border-radius-lg: 24px;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.2);
+            --safe-area-top: env(safe-area-inset-top);
+            --safe-area-bottom: env(safe-area-inset-bottom);
+            --safe-area-left: env(safe-area-inset-left);
+            --safe-area-right: env(safe-area-inset-right);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark-bg);
+            height: 100vh;
+            height: 100dvh; /* Dynamic viewport height for mobile */
+            color: var(--text-primary);
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            padding-top: var(--safe-area-top);
+            padding-bottom: var(--safe-area-bottom);
+            padding-left: var(--safe-area-left);
+            padding-right: var(--safe-area-right);
+        }
+
+        /* Performance Optimizations */
+        * {
+            /* Hardware acceleration for smooth animations */
+            transform: translateZ(0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            -webkit-perspective: 1000;
+            perspective: 1000;
+        }
+
+        /* Optimize animations for 60fps */
+        .btn, .game-container, .controls, .stats-modal, .touch-ripple {
+            will-change: transform, opacity;
+            transform: translateZ(0);
+        }
+
+        /* Reduce paint and layout thrashing */
+        .btn {
+            contain: layout style paint;
+        }
+
+        .game-container {
+            contain: layout style paint;
+            isolation: isolate;
+        }
+
+        /* Optimize scrolling performance */
+        .stats-modal-content {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+
+        /* Reduce reflows during animations */
+        @media (prefers-reduced-motion: no-preference) {
+            .btn:active {
+                transform: scale(0.95) translateZ(0);
+                transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            
+            .touch-ripple {
+                animation: ripple 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            
+            .pulse-animation {
+                animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            }
+        }
+
+        /* Respect user's motion preferences */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* Optimize font rendering */
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeSpeed;
+        }
+
+        /* Critical resource hints for better loading */
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: transparent;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Lazy loading optimization */
+        .lazy-load {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .lazy-load.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Memory-efficient gradients */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            background-size: 100% 100%;
+            background-attachment: fixed;
+        }
+
+        /* Optimize touch interactions */
+        .touch-target {
+            min-height: 44px;
+            min-width: 44px;
+            position: relative;
+        }
+
+        /* Efficient box shadows */
+        .shadow-optimized {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+        }
+
+        .container {
+            height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Mobile Header */
+        .header {
+            background: var(--dark-surface);
+            padding: 8px 16px 6px;
+            text-align: center;
+            position: relative;
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0;
+            width: 100%;
+        }
+
+        .lang-toggle-header {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 0 0 8px 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin: 0 auto;
+            max-width: 280px;
+            line-height: 1.4;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .header-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Game Section - Mobile Optimized */
+        .game-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-container {
+            position: relative;
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            background: var(--dark-surface);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 280px;
+            aspect-ratio: 2/3;
+            margin-bottom: 8px;
+            touch-action: manipulation;
+        }
+
+        .game-container:active {
+            transform: scale(0.98);
+            box-shadow: var(--shadow-md);
+        }
+
+        #game {
+            display: block;
+            border: none;
+            background: #000000;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+            touch-action: manipulation;
+        }
+
+        /* Touch overlay for better mobile interaction */
+        .game-touch-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 2;
+            background: transparent;
+            cursor: pointer;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .game-touch-overlay:active {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Touch feedback animations */
+        .touch-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* Accessibility: Reduced Motion Support */
+        @media (prefers-reduced-motion: reduce) {
+            .reduce-motion *,
+            .reduce-motion *::before,
+            .reduce-motion *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            
+            .reduce-motion .pulse {
+                animation: none !important;
+            }
+            
+            .reduce-motion .touch-ripple {
+                animation: none !important;
+            }
+            
+            .reduce-motion .pull-refresh svg {
+                animation: none !important;
+            }
+            
+            .reduce-motion .haptic-feedback {
+                animation: none !important;
+            }
+        }
+
+        /* Accessibility: High Contrast Support */
+        @media (prefers-contrast: high) {
+            :root {
+                --dark-bg: #000000;
+                --dark-surface: #1a1a1a;
+                --dark-surface-elevated: #2d2d2d;
+                --text-primary: #ffffff;
+                --text-secondary: #e0e0e0;
+                --primary: #00ff00;
+                --primary-dark: #00cc00;
+                --border-color: #ffffff;
+            }
+            
+            .btn {
+                border: 2px solid var(--text-primary) !important;
+            }
+            
+            .game-container {
+                border: 2px solid var(--text-primary) !important;
+            }
+        }
+
+        /* Accessibility: Focus Management */
+        .accessibility-skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: var(--primary);
+            color: var(--dark-bg);
+            padding: 8px;
+            text-decoration: none;
+            border-radius: var(--border-radius-sm);
+            z-index: 1003;
+            transition: top 0.3s;
+        }
+
+        .accessibility-skip-link:focus {
+            top: 6px;
+        }
+
+        /* Accessibility: Screen Reader Only Content */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Accessibility: Touch Target Sizes */
+        @media (pointer: coarse) {
+            .btn {
+                min-height: 44px;
+                min-width: 44px;
+            }
+            
+            .stats-modal-close {
+                min-height: 44px;
+                min-width: 44px;
+            }
+        }
+
+        /* Accessibility: Color Blind Support */
+        .colorblind-support {
+            --primary: #0066cc;
+            --primary-dark: #004499;
+            --success: #228b22;
+            --warning: #ff8c00;
+            --error: #dc143c;
+        }
+
+        /* Accessibility: Large Text Support */
+        @media (prefers-font-size: large) {
+            html {
+                font-size: 1.2em;
+            }
+            
+            .btn {
+                font-size: 1.1em;
+                padding: 12px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+        }
+        
+        /* Swipe gesture indicators */
+        .swipe-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .swipe-indicator.show {
+            opacity: 1;
+        }
+        
+        /* Pull to refresh indicator */
+        .pull-refresh {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+            opacity: 0;
+        }
+        
+        .pull-refresh.active {
+            opacity: 1;
+            transform: translateX(-50%) translateY(80px);
+        }
+        
+        .pull-refresh svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+            transition: transform 0.3s ease;
+        }
+        
+        .pull-refresh.loading svg {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Haptic feedback class */
+        .haptic-feedback {
+            animation: haptic-pulse 0.1s ease-out;
+        }
+        
+        @keyframes haptic-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.98); }
+            100% { transform: scale(1); }
+        }
+
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            z-index: 10;
+        }
+
+        .game-overlay.show {
+            display: flex;
+        }
+
+        .game-overlay h2 {
+            font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        .game-overlay p {
+            font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+        }
+
+        .game-overlay-stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .overlay-stat {
+            text-align: center;
+        }
+
+        .overlay-stat-value {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .overlay-stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Mobile Controls - Bottom Sheet Style */
+        .controls {
+            background: var(--dark-surface);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 12px 12px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .controls::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+        }
+
+        .main-controls {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            width: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            min-width: 80px;
+            justify-content: center;
+            white-space: nowrap;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+            border: 2px solid transparent;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+            box-shadow: 0 3px 10px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--dark-surface-elevated);
+            color: var(--text-primary);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.95);
+            background: rgba(51, 65, 85, 0.8);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-icon {
+            font-size: 1.1em;
+        }
+
+        .btn-small {
+            padding: 6px 8px;
+            font-size: 0.7rem;
+            min-width: 60px;
+            gap: 2px;
+        }
+
+        /* Square tiny buttons for icon-only controls */
+        .btn-square {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-small.btn-square {
+            width: 30px;
+            height: 30px;
+            min-width: 30px;
+            padding: 0;
+        }
+
+        /* Quick Stats Row */
+        .quick-stats {
+            display: flex;
+            justify-content: space-around;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .quick-stat {
+            text-align: center;
+            flex: 1;
+        }
+
+        .quick-stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 2px;
+        }
+
+        .quick-stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 500;
+        }
+
+        /* Mobile Stats Panel - Hidden by default, shown in modal */
+        .stats-panel {
+            display: none;
+        }
+
+        .stats-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .stats-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stats-modal-content {
+            background: var(--dark-surface);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stats-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stats-modal-header h3 {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .stats-modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .stats-modal-close:active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 12px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .stat-item:active {
+            background: rgba(255, 255, 255, 0.08);
+            transform: scale(0.98);
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .model-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            margin-bottom: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--warning);
+            flex-shrink: 0;
+        }
+
+        .status-indicator.ready {
+            background: var(--success);
+        }
+
+        #modelStatus {
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .model-status.ready #modelStatus {
+            color: var(--success);
+        }
+
+        .control-group {
+            margin-bottom: 4px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--border-radius);
+            padding: 6px;
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 2px;
+            margin-top: 2px;
+            flex-wrap: wrap;
+        }
+        
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 1px;
+            padding: 3px 5px;
+            border-radius: 999px;
+            background: rgba(79, 172, 254, 0.12);
+            border: 1px solid rgba(79, 172, 254, 0.28);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            font-size: 0.65rem;
+        }
+        
+        .chip:hover {
+            background: rgba(79, 172, 254, 0.2);
+            border-color: rgba(79, 172, 254, 0.5);
+        }
+        
+        .chip .kbd {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.75em;
+            opacity: 0.7;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            margin-bottom: 6px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(79, 172, 254, 0.4);
+        }
+
+        .ai-info-card {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: var(--border-radius);
+            padding: 12px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .ai-info-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+        }
+
+        .ai-info-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* GitHub Links Styles */
+        .github-links {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .github-link,
+        .readme-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-sm);
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .github-link:hover,
+        .readme-link:hover {
+            background: rgba(79, 172, 254, 0.1);
+            border-color: rgba(79, 172, 254, 0.3);
+            color: var(--primary-color);
+        }
+
+        .github-link svg,
+        .readme-link svg {
+            width: 16px;
+            height: 16px;
+            opacity: 0.8;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--dark-surface);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            max-width: 600px;
+            max-height: 80vh;
+            width: 90%;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Language sections visibility */
+        #readmeModal .lang-section { display: none; }
+        #readmeModal[data-lang="de"] .lang-de { display: block; }
+        #readmeModal[data-lang="en"] .lang-en { display: block; }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            max-height: calc(80vh - 80px);
+        }
+
+        .modal-body h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0 0 16px 0;
+            color: var(--primary-color);
+        }
+
+        .modal-body h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 24px 0 12px 0;
+            color: var(--primary-color);
+        }
+
+        .modal-body p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin: 0 0 16px 0;
+        }
+
+        .modal-body ul,
+        .modal-body ol {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin: 0 0 16px 0;
+            padding-left: 20px;
+        }
+
+        .modal-body li {
+            margin-bottom: 8px;
+        }
+
+        .modal-body strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Mobile-First Responsive Design */
+        
+        /* Small phones (320px - 480px) */
+        @media (max-width: 480px) {
+            .header {
+                padding: 12px 16px 8px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .header p {
+                font-size: 0.8rem;
+                max-width: 260px;
+            }
+            
+            .game-container {
+                max-width: 280px;
+            }
+            
+            .btn {
+                padding: 12px 16px;
+                font-size: 0.85rem;
+                min-width: 120px;
+            }
+            
+            .quick-stats {
+                padding: 8px;
+                gap: 8px;
+            }
+            
+            .quick-stat-value {
+                font-size: 1rem;
+            }
+            
+            .quick-stat-label {
+                font-size: 0.65rem;
+            }
+        }
+        
+        /* Medium phones (481px - 600px) */
+        @media (min-width: 481px) and (max-width: 600px) {
+            .game-container {
+                max-width: 300px;
+            }
+        }
+        
+        /* Large phones / Small tablets (601px - 768px) */
+        @media (min-width: 601px) and (max-width: 768px) {
+            .game-container {
+                max-width: 340px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+                max-width: 320px;
+            }
+        }
+        
+        /* Tablets (769px - 1024px) */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .container {
+                max-width: 600px;
+                margin: 0 auto;
+            }
+            
+            .game-container {
+                max-width: 380px;
+            }
+            
+            .main-controls {
+                gap: 16px;
+            }
+            
+            .btn {
+                min-width: 160px;
+                padding: 16px 24px;
+                font-size: 1rem;
+            }
+        }
+        
+        /* Height-based adjustments */
+        @media (max-height: 600px) {
+            .header {
+                padding: 8px 16px 6px;
+            }
+            
+            .header h1 {
+                font-size: 1.3rem;
+                margin-bottom: 4px;
+            }
+            
+            .header p {
+                font-size: 0.75rem;
+            }
+            
+            .header-badge {
+                padding: 4px 8px;
+                font-size: 0.65rem;
+                margin-bottom: 6px;
+            }
+            
+            .game-section {
+                padding: 8px 20px;
+            }
+            
+            .game-container {
+                max-width: 240px;
+                margin-bottom: 8px;
+            }
+            
+            .controls {
+                padding: 12px 20px 16px;
+            }
+            
+            .btn {
+                padding: 10px 16px;
+                font-size: 0.8rem;
+                min-width: 100px;
+            }
+            
+            .quick-stats {
+                padding: 8px;
+                margin-bottom: 12px;
+            }
+        }
+        
+        @media (max-height: 500px) {
+            .header h1 {
+                font-size: 1.1rem;
+            }
+            
+            .header p {
+                display: none;
+            }
+            
+            .game-container {
+                max-width: 200px;
+            }
+            
+            .quick-stats {
+                display: none;
+            }
+        }
+        
+        /* Landscape orientation adjustments */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .container {
+                flex-direction: row;
+            }
+            
+            .header {
+                display: none;
+            }
+            
+            .main-content {
+                flex-direction: row;
+            }
+            
+            .game-section {
+                flex: 0 0 auto;
+                padding: 16px;
+            }
+            
+            .game-container {
+                max-width: 200px;
+                margin-bottom: 0;
+                margin-right: 16px;
+            }
+            
+            .controls {
+                flex: 1;
+                border-top: none;
+                border-left: 1px solid rgba(255, 255, 255, 0.08);
+                padding: 16px;
+            }
+            
+            .main-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                margin-bottom: 8px;
+            }
+        }
+    </style>
+</head>
+<body data-lang="de">
+    <!-- Accessibility Skip Links -->
+    <a href="#main-content" class="accessibility-skip-link">Skip to main content</a>
+    <a href="#game-controls" class="accessibility-skip-link">Skip to game controls</a>
+    <a href="#accessibility-controls" class="accessibility-skip-link">Skip to accessibility options</a>
+    
+    <div class="container">
+        <div class="main-content" id="main-content">
+            <div class="header">
+                <div class="header-top">
+                    <h1>AI Bird</h1>
+                    <div class="lang-toggle-header">
+                        <button id="settingsBtn" class="btn btn-secondary btn-small btn-square" title="Settings">⚙️</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-section">
+                <div class="game-container">
+                    <canvas id="game" width="400" height="600"></canvas>
+                    <div id="gameOverlay" class="game-overlay">
+                        <h2>Round Complete</h2>
+                        <div class="game-overlay-stats" id="soloBlock">
+                            <div class="overlay-stat">
+                                <div class="overlay-stat-value" id="finalScore">0</div>
+                                <div class="overlay-stat-label">Score</div>
+                            </div>
+                        </div>
+                        <div class="game-overlay-stats" id="duelBlock" style="display:none">
+                            <div class="overlay-stat">
+                                <div class="overlay-stat-value" id="finalAIScore">0</div>
+                                <div class="overlay-stat-label">AI Score</div>
+                            </div>
+                            <div class="overlay-stat">
+                                <div class="overlay-stat-value" id="finalPlayerScore">0</div>
+                                <div class="overlay-stat-label">Player Score</div>
+                            </div>
+                            <div class="overlay-stat">
+                                <div class="overlay-stat-value" id="finalWinner">–</div>
+                                <div class="overlay-stat-label">Result</div>
+                            </div>
+                        </div>
+                        <div class="game-overlay-stats">
+                            <div class="overlay-stat">
+                                <div class="overlay-stat-value" id="finalTime">0s</div>
+                                <div class="overlay-stat-label">Duration</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls" id="game-controls">
+                    <div class="main-controls">
+                        <button id="btnStart" class="btn btn-primary btn-square" title="Start">
+                            <span class="btn-icon">▶</span>
+                        </button>
+                        <button id="btnReset" class="btn btn-secondary btn-square" title="Reset">
+                            <span class="btn-icon">🔄</span>
+                        </button>
+                    </div>
+                    <div class="mode-controls" style="margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; justify-content: center;">
+                        <button id="modeAIOnly" class="btn btn-secondary btn-small btn-square" title="AI">🤖</button>
+                        <button id="modeAIDuel" class="btn btn-secondary btn-small btn-square" title="Duel">⚔️</button>
+                        <button id="modePlayerOnly" class="btn btn-secondary btn-small btn-square" title="Player">👤</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <div class="model-status" id="modelStatusContainer">
+                <div id="statusIndicator" class="status-indicator"></div>
+                <span id="modelStatus" data-i18n="initializing_nn">Initializing Neural Network...</span>
+            </div>
+
+
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">AI</div>
+                    <div id="aiScore" class="stat-value">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">You</div>
+                    <div id="playerScore" class="stat-value">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Time</div>
+                    <div id="timer" class="stat-value">0s</div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="chip-row">
+                    <button id="speed05" class="chip" type="button">½</button>
+                    <button id="speed1" class="chip chip-active" type="button">1</button>
+                    <button id="speed2" class="chip" type="button">2</button>
+                    <button id="speed5" class="chip" type="button">5</button>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+
+
+    <script src="app.js"></script>
+    <script>
+        // Resize gameplay frame to avoid clipping and preserve 2:3 ratio
+        function resizeGame() {
+            const container = document.querySelector('.game-container');
+            const gameSection = document.querySelector('.game-section');
+            const controls = document.querySelector('.controls');
+            if (!container || !gameSection || !controls) return;
+
+            // Available space within the game section excluding controls and vertical gap
+            const styles = window.getComputedStyle(gameSection);
+            const gap = parseFloat(styles.rowGap || styles.gap || '0');
+            const availableHeight = Math.max(0, gameSection.clientHeight - controls.offsetHeight - gap);
+            const availableWidth = gameSection.clientWidth;
+
+            // Maintain width:height = 2:3 (same as canvas 300x450)
+            const ratio = 2 / 3;
+            const maxWidthByHeight = availableHeight * ratio;
+            const targetWidth = Math.max(160, Math.min(availableWidth, maxWidthByHeight));
+            const targetHeight = Math.round(targetWidth / ratio);
+
+            container.style.width = `${Math.floor(targetWidth)}px`;
+            container.style.height = `${targetHeight}px`;
+        }
+
+        // Initialize size when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            resizeGame();
+
+            // i18n: README language toggle
+            const modal = document.getElementById('readmeModal');
+            const btnDE = document.getElementById('btnDE');
+            const btnEN = document.getElementById('btnEN');
+            if (modal && btnDE && btnEN) {
+                const setLang = (lang) => {
+                    modal.setAttribute('data-lang', lang);
+                    btnDE.classList.toggle('active', lang === 'de');
+                    btnEN.classList.toggle('active', lang === 'en');
+                    btnDE.setAttribute('aria-pressed', String(lang === 'de'));
+                    btnEN.setAttribute('aria-pressed', String(lang === 'en'));
+                };
+                btnDE.addEventListener('click', () => setLang('de'));
+                btnEN.addEventListener('click', () => setLang('en'));
+            }
+        });
+
+        // Update size on viewport changes
+        window.addEventListener('resize', resizeGame);
+        window.addEventListener('orientationchange', resizeGame);
+
+        // Mobile Touch Interactions
+        class MobileTouchHandler {
+            constructor() {
+                this.touchStartY = 0;
+                this.touchStartX = 0;
+                this.pullThreshold = 80;
+                this.swipeThreshold = 50;
+                this.isRefreshing = false;
+                this.init();
+            }
+
+            init() {
+                this.addTouchListeners();
+                this.addHapticSupport();
+                this.addSwipeGestures();
+                this.addPullToRefresh();
+                this.addTouchRipples();
+            }
+
+            addTouchListeners() {
+                // Game canvas touch events
+                const gameContainer = document.querySelector('.game-container');
+                if (gameContainer) {
+                    // Add touch overlay if not exists
+                    let touchOverlay = gameContainer.querySelector('.game-touch-overlay');
+                    if (!touchOverlay) {
+                        touchOverlay = document.createElement('div');
+                        touchOverlay.className = 'game-touch-overlay';
+                        gameContainer.appendChild(touchOverlay);
+                    }
+
+                    touchOverlay.addEventListener('touchstart', this.handleGameTouch.bind(this), { passive: false });
+                    touchOverlay.addEventListener('click', this.handleGameTouch.bind(this));
+                }
+
+                // Button touch enhancements
+                document.querySelectorAll('.btn').forEach(btn => {
+                    btn.addEventListener('touchstart', this.handleButtonTouch.bind(this), { passive: true });
+                });
+            }
+
+            handleGameTouch(e) {
+                e.preventDefault();
+                this.createRipple(e);
+                this.triggerHaptic('light');
+                
+                // Simulate spacebar press for game control
+                const spaceEvent = new KeyboardEvent('keydown', { code: 'Space', key: ' ' });
+                document.dispatchEvent(spaceEvent);
+            }
+
+            handleButtonTouch(e) {
+                const button = e.currentTarget;
+                button.classList.add('haptic-feedback');
+                this.triggerHaptic('medium');
+                
+                setTimeout(() => {
+                    button.classList.remove('haptic-feedback');
+                }, 100);
+            }
+
+            createRipple(e) {
+                const container = e.currentTarget;
+                const rect = container.getBoundingClientRect();
+                const ripple = document.createElement('div');
+                
+                const size = Math.max(rect.width, rect.height);
+                const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left - size / 2;
+                const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top - size / 2;
+                
+                ripple.className = 'touch-ripple';
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = x + 'px';
+                ripple.style.top = y + 'px';
+                
+                container.appendChild(ripple);
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            }
+
+            addHapticSupport() {
+                this.hapticSupported = 'vibrate' in navigator;
+            }
+
+            triggerHaptic(intensity = 'light') {
+                if (!this.hapticSupported) return;
+                
+                const patterns = {
+                    light: [10],
+                    medium: [20],
+                    heavy: [30],
+                    success: [10, 50, 10],
+                    error: [50, 50, 50]
+                };
+                
+                navigator.vibrate(patterns[intensity] || patterns.light);
+            }
+
+            addSwipeGestures() {
+                let startX, startY, startTime;
+                
+                document.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                    startTime = Date.now();
+                }, { passive: true });
+                
+                document.addEventListener('touchend', (e) => {
+                    if (!startX || !startY) return;
+                    
+                    const endX = e.changedTouches[0].clientX;
+                    const endY = e.changedTouches[0].clientY;
+                    const deltaX = endX - startX;
+                    const deltaY = endY - startY;
+                    const deltaTime = Date.now() - startTime;
+                    
+                    // Only process quick swipes
+                    if (deltaTime > 300) return;
+                    
+                    const absX = Math.abs(deltaX);
+                    const absY = Math.abs(deltaY);
+                    
+                    if (absX > this.swipeThreshold || absY > this.swipeThreshold) {
+                        if (absX > absY) {
+                            // Horizontal swipe
+                            if (deltaX > 0) {
+                                this.handleSwipe('right');
+                            } else {
+                                this.handleSwipe('left');
+                            }
+                        } else {
+                            // Vertical swipe
+                            if (deltaY > 0) {
+                                this.handleSwipe('down');
+                            } else {
+                                this.handleSwipe('up');
+                            }
+                        }
+                    }
+                    
+                    startX = startY = null;
+                }, { passive: true });
+            }
+
+            handleSwipe(direction) {
+                const indicator = this.showSwipeIndicator(direction);
+                
+                switch (direction) {
+                    case 'up':
+                        // Show stats modal
+                        this.showStatsModal();
+                        break;
+                    case 'down':
+                        // Hide modals or minimize
+                        this.hideModals();
+                        break;
+                    case 'left':
+                        // Previous mode or action
+                        this.cycleModes(-1);
+                        break;
+                    case 'right':
+                        // Next mode or action
+                        this.cycleModes(1);
+                        break;
+                }
+                
+                this.triggerHaptic('medium');
+            }
+
+            showSwipeIndicator(direction) {
+                const messages = {
+                    up: '📊 Stats',
+                    down: '⬇️ Close',
+                    left: '⬅️ Previous',
+                    right: '➡️ Next'
+                };
+                
+                let indicator = document.querySelector('.swipe-indicator');
+                if (!indicator) {
+                    indicator = document.createElement('div');
+                    indicator.className = 'swipe-indicator';
+                    document.body.appendChild(indicator);
+                }
+                
+                indicator.textContent = messages[direction];
+                indicator.classList.add('show');
+                
+                setTimeout(() => {
+                    indicator.classList.remove('show');
+                }, 1500);
+                
+                return indicator;
+            }
+
+            showStatsModal() {
+                // Create or show stats modal
+                let modal = document.querySelector('.stats-modal');
+                if (!modal) {
+                    modal = document.createElement('div');
+                    modal.className = 'stats-modal';
+                    modal.innerHTML = `
+                        <div class="stats-modal-content">
+                            <div class="stats-modal-header">
+                                <h3>Game Statistics</h3>
+                                <button class="stats-modal-close">&times;</button>
+                            </div>
+                            <div class="stats-grid">
+                                <!-- Stats content will be populated here -->
+                            </div>
+                        </div>
+                    `;
+                    document.body.appendChild(modal);
+                    
+                    // Add close functionality
+                    modal.querySelector('.stats-modal-close').addEventListener('click', () => {
+                        modal.classList.remove('show');
+                    });
+                    
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) {
+                            modal.classList.remove('show');
+                        }
+                    });
+                }
+                
+                modal.classList.add('show');
+            }
+
+            hideModals() {
+                document.querySelectorAll('.stats-modal, .modal').forEach(modal => {
+                    modal.classList.remove('show');
+                });
+            }
+
+            cycleModes(direction) {
+                const modeButtons = document.querySelectorAll('[id^="mode"]');
+                if (modeButtons.length === 0) return;
+                
+                const activeButton = document.querySelector('[id^="mode"].btn-primary') || modeButtons[0];
+                const currentIndex = Array.from(modeButtons).indexOf(activeButton);
+                let nextIndex = currentIndex + direction;
+                
+                if (nextIndex < 0) nextIndex = modeButtons.length - 1;
+                if (nextIndex >= modeButtons.length) nextIndex = 0;
+                
+                modeButtons[nextIndex].click();
+            }
+
+            addPullToRefresh() {
+                let pullRefresh = document.querySelector('.pull-refresh');
+                if (!pullRefresh) {
+                    pullRefresh = document.createElement('div');
+                    pullRefresh.className = 'pull-refresh';
+                    pullRefresh.innerHTML = `
+                        <svg viewBox="0 0 24 24">
+                            <path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"/>
+                        </svg>
+                    `;
+                    document.querySelector('.container').appendChild(pullRefresh);
+                }
+                
+                let startY = 0;
+                let currentY = 0;
+                let isPulling = false;
+                
+                document.addEventListener('touchstart', (e) => {
+                    if (window.scrollY === 0) {
+                        startY = e.touches[0].clientY;
+                        isPulling = true;
+                    }
+                }, { passive: true });
+                
+                document.addEventListener('touchmove', (e) => {
+                    if (!isPulling || this.isRefreshing) return;
+                    
+                    currentY = e.touches[0].clientY;
+                    const pullDistance = currentY - startY;
+                    
+                    if (pullDistance > 0 && pullDistance < 150) {
+                        pullRefresh.style.transform = `translateX(-50%) translateY(${Math.min(pullDistance, 80)}px)`;
+                        pullRefresh.style.opacity = Math.min(pullDistance / 80, 1);
+                        
+                        if (pullDistance > this.pullThreshold) {
+                            pullRefresh.classList.add('active');
+                        } else {
+                            pullRefresh.classList.remove('active');
+                        }
+                    }
+                }, { passive: true });
+                
+                document.addEventListener('touchend', () => {
+                    if (!isPulling) return;
+                    
+                    const pullDistance = currentY - startY;
+                    
+                    if (pullDistance > this.pullThreshold && !this.isRefreshing) {
+                        this.performRefresh(pullRefresh);
+                    } else {
+                        this.resetPullRefresh(pullRefresh);
+                    }
+                    
+                    isPulling = false;
+                    startY = currentY = 0;
+                }, { passive: true });
+            }
+
+            performRefresh(pullRefresh) {
+                this.isRefreshing = true;
+                pullRefresh.classList.add('loading');
+                this.triggerHaptic('success');
+                
+                // Simulate refresh action
+                setTimeout(() => {
+                    // Reset game or reload data
+                    const resetBtn = document.getElementById('btnReset');
+                    if (resetBtn) resetBtn.click();
+                    
+                    this.resetPullRefresh(pullRefresh);
+                    this.isRefreshing = false;
+                }, 1500);
+            }
+
+            resetPullRefresh(pullRefresh) {
+                pullRefresh.classList.remove('active', 'loading');
+                pullRefresh.style.transform = 'translateX(-50%)';
+                pullRefresh.style.opacity = '0';
+            }
+
+            addTouchRipples() {
+                // Already implemented in createRipple method
+            }
+        }
+
+        // Initialize mobile touch handler
+        if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+            document.addEventListener('DOMContentLoaded', () => {
+                new MobileTouchHandler();
+            });
+        }
+
+        // PWA Service Worker and Install Prompt
+        class PWAManager {
+            constructor() {
+                this.deferredPrompt = null;
+                this.isInstalled = false;
+                this.init();
+            }
+
+            init() {
+                this.registerServiceWorker();
+                this.setupInstallPrompt();
+                this.checkInstallStatus();
+            }
+
+            async registerServiceWorker() {
+                if ('serviceWorker' in navigator) {
+                    try {
+                        const registration = await navigator.serviceWorker.register('./sw.js');
+                        console.log('[PWA] Service Worker registered:', registration);
+                        
+                        // Listen for updates
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    this.showUpdateNotification();
+                                }
+                            });
+                        });
+                        
+                    } catch (error) {
+                        console.error('[PWA] Service Worker registration failed:', error);
+                    }
+                }
+            }
+
+            setupInstallPrompt() {
+                // Listen for the beforeinstallprompt event
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    this.deferredPrompt = e;
+                    this.showInstallButton();
+                });
+
+                // Listen for app installed event
+                window.addEventListener('appinstalled', () => {
+                    console.log('[PWA] App was installed');
+                    this.isInstalled = true;
+                    this.hideInstallButton();
+                    this.showInstalledNotification();
+                });
+            }
+
+            showInstallButton() {
+                // Create install button if it doesn't exist
+                let installBtn = document.getElementById('pwa-install-btn');
+                if (!installBtn) {
+                    installBtn = document.createElement('button');
+                    installBtn.id = 'pwa-install-btn';
+                    installBtn.className = 'btn btn-primary pwa-install-btn';
+                    installBtn.innerHTML = `
+                        <span class="btn-icon">📱</span>
+                        <span>Install App</span>
+                    `;
+                    installBtn.style.cssText = `
+                        position: fixed;
+                        bottom: 20px;
+                        right: 20px;
+                        z-index: 1000;
+                        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+                        animation: pulse-install 2s infinite;
+                    `;
+                    
+                    // Add pulse animation
+                    const style = document.createElement('style');
+                    style.textContent = `
+                        @keyframes pulse-install {
+                            0%, 100% { transform: scale(1); }
+                            50% { transform: scale(1.05); }
+                        }
+                        .pwa-install-btn:hover {
+                            transform: scale(1.1) !important;
+                            animation: none;
+                        }
+                    `;
+                    document.head.appendChild(style);
+                    
+                    installBtn.addEventListener('click', () => this.installApp());
+                    document.body.appendChild(installBtn);
+                }
+                
+                installBtn.style.display = 'flex';
+            }
+
+            hideInstallButton() {
+                const installBtn = document.getElementById('pwa-install-btn');
+                if (installBtn) {
+                    installBtn.style.display = 'none';
+                }
+            }
+
+            async installApp() {
+                if (!this.deferredPrompt) return;
+                
+                try {
+                    this.deferredPrompt.prompt();
+                    const { outcome } = await this.deferredPrompt.userChoice;
+                    
+                    if (outcome === 'accepted') {
+                        console.log('[PWA] User accepted the install prompt');
+                    } else {
+                        console.log('[PWA] User dismissed the install prompt');
+                    }
+                    
+                    this.deferredPrompt = null;
+                    this.hideInstallButton();
+                    
+                } catch (error) {
+                    console.error('[PWA] Install prompt failed:', error);
+                }
+            }
+
+            checkInstallStatus() {
+                // Check if app is already installed
+                if (window.matchMedia('(display-mode: standalone)').matches || 
+                    window.navigator.standalone === true) {
+                    this.isInstalled = true;
+                    console.log('[PWA] App is running in standalone mode');
+                }
+            }
+
+            showUpdateNotification() {
+                const notification = document.createElement('div');
+                notification.className = 'update-notification';
+                notification.innerHTML = `
+                    <div class="update-content">
+                        <span>🔄 New version available!</span>
+                        <button id="update-btn" class="btn btn-small">Update</button>
+                        <button id="dismiss-update" class="btn btn-small btn-secondary">Later</button>
+                    </div>
+                `;
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: var(--dark-surface-elevated);
+                    color: var(--text-primary);
+                    padding: 12px 20px;
+                    border-radius: var(--border-radius);
+                    box-shadow: var(--shadow-lg);
+                    z-index: 1001;
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    animation: slideDown 0.3s ease-out;
+                `;
+                
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes slideDown {
+                        from { transform: translateX(-50%) translateY(-100%); opacity: 0; }
+                        to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                    }
+                    .update-content {
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                document.body.appendChild(notification);
+                
+                // Handle update button
+                document.getElementById('update-btn').addEventListener('click', () => {
+                    if (navigator.serviceWorker.controller) {
+                        navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
+                        window.location.reload();
+                    }
+                });
+                
+                // Handle dismiss button
+                document.getElementById('dismiss-update').addEventListener('click', () => {
+                    notification.remove();
+                });
+                
+                // Auto-dismiss after 10 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 10000);
+            }
+
+            showInstalledNotification() {
+                const notification = document.createElement('div');
+                notification.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span>✅</span>
+                        <span>App installed successfully!</span>
+                    </div>
+                `;
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: var(--success);
+                    color: white;
+                    padding: 12px 20px;
+                    border-radius: var(--border-radius);
+                    z-index: 1001;
+                    animation: slideDown 0.3s ease-out;
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+
+            // Utility method to check if device supports PWA features
+            static isPWASupported() {
+                return 'serviceWorker' in navigator && 'PushManager' in window;
+            }
+
+            // Method to share the app
+            async shareApp() {
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: 'Flappy Bird AI',
+                            text: 'Check out this amazing AI-powered Flappy Bird game!',
+                            url: window.location.href
+                        });
+                    } catch (error) {
+                        console.log('[PWA] Share cancelled or failed:', error);
+                    }
+                } else {
+                    // Fallback: copy to clipboard
+                    try {
+                        await navigator.clipboard.writeText(window.location.href);
+                        this.showNotification('Link copied to clipboard!');
+                    } catch (error) {
+                        console.error('[PWA] Share fallback failed:', error);
+                    }
+                }
+            }
+
+            showNotification(message) {
+                const notification = document.createElement('div');
+                notification.textContent = message;
+                notification.style.cssText = `
+                    position: fixed;
+                    bottom: 80px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: var(--dark-surface-elevated);
+                    color: var(--text-primary);
+                    padding: 8px 16px;
+                    border-radius: var(--border-radius-sm);
+                    z-index: 1001;
+                    animation: fadeInOut 2s ease-out;
+                `;
+                
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes fadeInOut {
+                        0%, 100% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+                        20%, 80% { opacity: 1; transform: translateX(-50%) translateY(0); }
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 2000);
+            }
+        }
+
+        // Initialize PWA Manager
+        document.addEventListener('DOMContentLoaded', () => {
+            if (PWAManager.isPWASupported()) {
+                window.pwaManager = new PWAManager();
+            }
+        });
+
+        // Performance Optimization Manager
+        class PerformanceOptimizer {
+            constructor() {
+                this.isLowEndDevice = this.detectLowEndDevice();
+                this.init();
+            }
+
+            init() {
+                this.optimizeForDevice();
+                this.setupLazyLoading();
+                this.optimizeAnimations();
+                this.setupPerformanceMonitoring();
+                this.preloadCriticalResources();
+            }
+
+            detectLowEndDevice() {
+                // Detect low-end devices based on various factors
+                const memory = navigator.deviceMemory || 4; // Default to 4GB if not available
+                const cores = navigator.hardwareConcurrency || 4;
+                const connection = navigator.connection;
+                
+                let score = 0;
+                
+                // Memory check
+                if (memory <= 2) score += 3;
+                else if (memory <= 4) score += 1;
+                
+                // CPU cores check
+                if (cores <= 2) score += 2;
+                else if (cores <= 4) score += 1;
+                
+                // Connection check
+                if (connection) {
+                    if (connection.effectiveType === 'slow-2g' || connection.effectiveType === '2g') {
+                        score += 3;
+                    } else if (connection.effectiveType === '3g') {
+                        score += 1;
+                    }
+                }
+                
+                return score >= 3;
+            }
+
+            optimizeForDevice() {
+                if (this.isLowEndDevice) {
+                    console.log('[Performance] Low-end device detected, applying optimizations');
+                    
+                    // Reduce animation complexity
+                    document.documentElement.style.setProperty('--animation-duration', '0.2s');
+                    
+                    // Disable non-essential animations
+                    const style = document.createElement('style');
+                    style.textContent = `
+                        .low-end-device .pulse-animation,
+                        .low-end-device .touch-ripple {
+                            animation: none !important;
+                        }
+                        .low-end-device .btn:active {
+                            transform: scale(0.98) !important;
+                            transition: transform 0.05s !important;
+                        }
+                    `;
+                    document.head.appendChild(style);
+                    document.body.classList.add('low-end-device');
+                }
+            }
+
+            setupLazyLoading() {
+                // Intersection Observer for lazy loading
+                const lazyElements = document.querySelectorAll('.lazy-load');
+                
+                if ('IntersectionObserver' in window) {
+                    const lazyObserver = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('loaded');
+                                lazyObserver.unobserve(entry.target);
+                            }
+                        });
+                    }, {
+                        rootMargin: '50px'
+                    });
+                    
+                    lazyElements.forEach(el => lazyObserver.observe(el));
+                } else {
+                    // Fallback for browsers without IntersectionObserver
+                    lazyElements.forEach(el => el.classList.add('loaded'));
+                }
+            }
+
+            optimizeAnimations() {
+                // Use requestAnimationFrame for smooth animations
+                let ticking = false;
+                
+                const optimizedScroll = () => {
+                    if (!ticking) {
+                        requestAnimationFrame(() => {
+                            // Perform scroll-based animations here
+                            ticking = false;
+                        });
+                        ticking = true;
+                    }
+                };
+                
+                // Throttle scroll events
+                window.addEventListener('scroll', optimizedScroll, { passive: true });
+                
+                // Optimize touch events
+                const optimizedTouch = (e) => {
+                    if (!ticking) {
+                        requestAnimationFrame(() => {
+                            // Handle touch-based animations
+                            ticking = false;
+                        });
+                        ticking = true;
+                    }
+                };
+                
+                document.addEventListener('touchmove', optimizedTouch, { passive: true });
+            }
+
+            setupPerformanceMonitoring() {
+                // Monitor frame rate
+                let lastTime = performance.now();
+                let frameCount = 0;
+                let fps = 60;
+                
+                const measureFPS = (currentTime) => {
+                    frameCount++;
+                    
+                    if (currentTime - lastTime >= 1000) {
+                        fps = Math.round((frameCount * 1000) / (currentTime - lastTime));
+                        frameCount = 0;
+                        lastTime = currentTime;
+                        
+                        // Adjust quality based on FPS
+                        if (fps < 30) {
+                            this.reducedQualityMode();
+                        } else if (fps > 50) {
+                            this.normalQualityMode();
+                        }
+                    }
+                    
+                    requestAnimationFrame(measureFPS);
+                };
+                
+                requestAnimationFrame(measureFPS);
+            }
+
+            reducedQualityMode() {
+                console.log('[Performance] Switching to reduced quality mode');
+                document.body.classList.add('reduced-quality');
+                
+                // Add reduced quality styles
+                if (!document.getElementById('reduced-quality-styles')) {
+                    const style = document.createElement('style');
+                    style.id = 'reduced-quality-styles';
+                    style.textContent = `
+                        .reduced-quality .btn {
+                            box-shadow: none !important;
+                            transition: none !important;
+                        }
+                        .reduced-quality .game-container {
+                            box-shadow: var(--shadow-sm) !important;
+                        }
+                        .reduced-quality .touch-ripple {
+                            display: none !important;
+                        }
+                    `;
+                    document.head.appendChild(style);
+                }
+            }
+
+            normalQualityMode() {
+                document.body.classList.remove('reduced-quality');
+            }
+
+            preloadCriticalResources() {
+                // Preload critical fonts
+                const fontLink = document.createElement('link');
+                fontLink.rel = 'preload';
+                fontLink.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
+                fontLink.as = 'style';
+                fontLink.onload = function() { this.rel = 'stylesheet'; };
+                document.head.appendChild(fontLink);
+                
+                // Preload critical scripts
+                if ('serviceWorker' in navigator) {
+                    const scriptLink = document.createElement('link');
+                    scriptLink.rel = 'preload';
+                    scriptLink.href = './sw.js';
+                    scriptLink.as = 'script';
+                    document.head.appendChild(scriptLink);
+                }
+            }
+
+            // Memory management
+            cleanupUnusedElements() {
+                // Remove unused DOM elements to free memory
+                const unusedElements = document.querySelectorAll('.hidden, .removed');
+                unusedElements.forEach(el => {
+                    if (el.parentNode) {
+                        el.parentNode.removeChild(el);
+                    }
+                });
+            }
+
+            // Debounce utility for performance
+            debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+
+            // Throttle utility for performance
+            throttle(func, limit) {
+                let inThrottle;
+                return function() {
+                    const args = arguments;
+                    const context = this;
+                    if (!inThrottle) {
+                        func.apply(context, args);
+                        inThrottle = true;
+                        setTimeout(() => inThrottle = false, limit);
+                    }
+                };
+            }
+        }
+
+        // Initialize Performance Optimizer
+        document.addEventListener('DOMContentLoaded', () => {
+            window.performanceOptimizer = new PerformanceOptimizer();
+            
+            // Cleanup on page unload
+            window.addEventListener('beforeunload', () => {
+                if (window.performanceOptimizer) {
+                    window.performanceOptimizer.cleanupUnusedElements();
+                }
+            });
+        });
+
+        // Mobile Accessibility Manager
+        class AccessibilityManager {
+            constructor() {
+                this.isHighContrast = false;
+                this.isLargeText = false;
+                this.isVoiceControlEnabled = false;
+                this.focusedElement = null;
+                this.init();
+            }
+
+            init() {
+                this.setupKeyboardNavigation();
+                this.setupScreenReaderSupport();
+                this.setupHighContrastMode();
+                this.setupVoiceControl();
+                this.setupFocusManagement();
+                this.setupAccessibilityShortcuts();
+                this.detectAccessibilityPreferences();
+            }
+
+            setupKeyboardNavigation() {
+                // Enhanced keyboard navigation for mobile devices with external keyboards
+                const focusableElements = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+                
+                document.addEventListener('keydown', (e) => {
+                    const focusableElementsList = Array.from(document.querySelectorAll(focusableElements));
+                    const currentIndex = focusableElementsList.indexOf(document.activeElement);
+                    
+                    switch(e.key) {
+                        case 'Tab':
+                            // Enhanced tab navigation
+                            if (e.shiftKey) {
+                                // Shift+Tab - previous element
+                                if (currentIndex > 0) {
+                                    e.preventDefault();
+                                    focusableElementsList[currentIndex - 1].focus();
+                                }
+                            } else {
+                                // Tab - next element
+                                if (currentIndex < focusableElementsList.length - 1) {
+                                    e.preventDefault();
+                                    focusableElementsList[currentIndex + 1].focus();
+                                }
+                            }
+                            break;
+                            
+                        case 'Enter':
+                        case ' ':
+                            // Activate focused element
+                            if (document.activeElement && document.activeElement.click) {
+                                e.preventDefault();
+                                document.activeElement.click();
+                            }
+                            break;
+                            
+                        case 'Escape':
+                            // Close modals or return to main content
+                            const modal = document.querySelector('.stats-modal.show');
+                            if (modal) {
+                                modal.classList.remove('show');
+                                document.querySelector('.btn[onclick*="stats"]')?.focus();
+                            }
+                            break;
+                            
+                        case 'ArrowUp':
+                        case 'ArrowDown':
+                        case 'ArrowLeft':
+                        case 'ArrowRight':
+                            // Arrow key navigation for game controls
+                            this.handleArrowNavigation(e);
+                            break;
+                    }
+                });
+            }
+
+            handleArrowNavigation(e) {
+                const gameButtons = document.querySelectorAll('.controls .btn');
+                const currentButton = document.activeElement;
+                const currentIndex = Array.from(gameButtons).indexOf(currentButton);
+                
+                if (currentIndex !== -1) {
+                    e.preventDefault();
+                    let nextIndex;
+                    
+                    switch(e.key) {
+                        case 'ArrowUp':
+                        case 'ArrowLeft':
+                            nextIndex = currentIndex > 0 ? currentIndex - 1 : gameButtons.length - 1;
+                            break;
+                        case 'ArrowDown':
+                        case 'ArrowRight':
+                            nextIndex = currentIndex < gameButtons.length - 1 ? currentIndex + 1 : 0;
+                            break;
+                    }
+                    
+                    gameButtons[nextIndex].focus();
+                }
+            }
+
+            setupScreenReaderSupport() {
+                // Add ARIA labels and descriptions
+                this.addAriaLabels();
+                this.setupLiveRegions();
+                this.announceGameState();
+            }
+
+            addAriaLabels() {
+                // Add comprehensive ARIA labels
+                const elements = [
+                    { selector: '.game-container', label: 'Flappy Bird Game Area', description: 'Main game canvas where the bird flies through pipes' },
+                    { selector: '.controls', label: 'Game Controls', description: 'Buttons to control the game' },
+                    { selector: '.btn[onclick*="start"]', label: 'Start Game', description: 'Begin playing Flappy Bird' },
+                    { selector: '.btn[onclick*="stop"]', label: 'Stop Game', description: 'End the current game session' },
+                    { selector: '.btn[onclick*="stats"]', label: 'View Statistics', description: 'Open game statistics and performance data' },
+                    { selector: '.stats-modal', label: 'Statistics Modal', description: 'Detailed game statistics and AI performance metrics' }
+                ];
+                
+                elements.forEach(({ selector, label, description }) => {
+                    const element = document.querySelector(selector);
+                    if (element) {
+                        element.setAttribute('aria-label', label);
+                        element.setAttribute('aria-description', description);
+                        
+                        // Add role if not present
+                        if (!element.getAttribute('role')) {
+                            if (element.tagName === 'BUTTON') {
+                                element.setAttribute('role', 'button');
+                            } else if (element.classList.contains('modal')) {
+                                element.setAttribute('role', 'dialog');
+                                element.setAttribute('aria-modal', 'true');
+                            }
+                        }
+                    }
+                });
+            }
+
+            setupLiveRegions() {
+                // Create live regions for dynamic announcements
+                const liveRegion = document.createElement('div');
+                liveRegion.id = 'accessibility-announcements';
+                liveRegion.setAttribute('aria-live', 'polite');
+                liveRegion.setAttribute('aria-atomic', 'true');
+                liveRegion.style.cssText = `
+                    position: absolute;
+                    left: -10000px;
+                    width: 1px;
+                    height: 1px;
+                    overflow: hidden;
+                `;
+                document.body.appendChild(liveRegion);
+                
+                // Create assertive live region for urgent announcements
+                const assertiveLiveRegion = document.createElement('div');
+                assertiveLiveRegion.id = 'accessibility-urgent-announcements';
+                assertiveLiveRegion.setAttribute('aria-live', 'assertive');
+                assertiveLiveRegion.setAttribute('aria-atomic', 'true');
+                assertiveLiveRegion.style.cssText = liveRegion.style.cssText;
+                document.body.appendChild(assertiveLiveRegion);
+            }
+
+            announce(message, urgent = false) {
+                const regionId = urgent ? 'accessibility-urgent-announcements' : 'accessibility-announcements';
+                const region = document.getElementById(regionId);
+                if (region) {
+                    region.textContent = message;
+                    // Clear after announcement
+                    setTimeout(() => {
+                        region.textContent = '';
+                    }, 1000);
+                }
+            }
+
+            announceGameState() {
+                // Monitor game state changes and announce them
+                const observer = new MutationObserver((mutations) => {
+                    mutations.forEach((mutation) => {
+                        if (mutation.type === 'childList' || mutation.type === 'characterData') {
+                            // Check for score changes
+                            const scoreElement = document.querySelector('.score');
+                            if (scoreElement && mutation.target.contains && mutation.target.contains(scoreElement)) {
+                                this.announce(`Score: ${scoreElement.textContent}`);
+                            }
+                        }
+                    });
+                });
+                
+                observer.observe(document.body, {
+                    childList: true,
+                    subtree: true,
+                    characterData: true
+                });
+            }
+
+            setupHighContrastMode() {
+                // Detect system high contrast preference
+                if (window.matchMedia('(prefers-contrast: high)').matches) {
+                    this.enableHighContrast();
+                }
+                
+                // Listen for changes
+                window.matchMedia('(prefers-contrast: high)').addEventListener('change', (e) => {
+                    if (e.matches) {
+                        this.enableHighContrast();
+                    } else {
+                        this.disableHighContrast();
+                    }
+                });
+                
+                // Manual toggle
+                this.createAccessibilityControls();
+            }
+
+            enableHighContrast() {
+                this.isHighContrast = true;
+                document.body.classList.add('high-contrast');
+                
+                if (!document.getElementById('high-contrast-styles')) {
+                    const style = document.createElement('style');
+                    style.id = 'high-contrast-styles';
+                    style.textContent = `
+                        .high-contrast {
+                            --dark-bg: #000000;
+                            --dark-surface: #1a1a1a;
+                            --dark-surface-elevated: #2d2d2d;
+                            --text-primary: #ffffff;
+                            --text-secondary: #e0e0e0;
+                            --primary: #00ff00;
+                            --primary-dark: #00cc00;
+                            --border-color: #ffffff;
+                        }
+                        .high-contrast .btn {
+                            border: 2px solid var(--text-primary) !important;
+                            background: var(--dark-surface) !important;
+                            color: var(--text-primary) !important;
+                        }
+                        .high-contrast .btn:focus {
+                            outline: 3px solid var(--primary) !important;
+                            outline-offset: 2px !important;
+                        }
+                        .high-contrast .game-container {
+                            border: 2px solid var(--text-primary) !important;
+                        }
+                    `;
+                    document.head.appendChild(style);
+                }
+                
+                this.announce('High contrast mode enabled');
+            }
+
+            disableHighContrast() {
+                this.isHighContrast = false;
+                document.body.classList.remove('high-contrast');
+                this.announce('High contrast mode disabled');
+            }
+
+            setupVoiceControl() {
+                // Basic voice control setup (requires user permission)
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    this.recognition = new SpeechRecognition();
+                    
+                    this.recognition.continuous = true;
+                    this.recognition.interimResults = false;
+                    this.recognition.lang = 'en-US';
+                    
+                    this.recognition.onresult = (event) => {
+                        const command = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
+                        this.processVoiceCommand(command);
+                    };
+                    
+                    this.recognition.onerror = (event) => {
+                        console.log('[Accessibility] Voice recognition error:', event.error);
+                    };
+                }
+            }
+
+            processVoiceCommand(command) {
+                const commands = {
+                    'start game': () => document.querySelector('.btn[onclick*="start"]')?.click(),
+                    'stop game': () => document.querySelector('.btn[onclick*="stop"]')?.click(),
+                    'show stats': () => document.querySelector('.btn[onclick*="stats"]')?.click(),
+                    'hide stats': () => document.querySelector('.stats-modal.show')?.classList.remove('show'),
+                    'high contrast on': () => this.enableHighContrast(),
+                    'high contrast off': () => this.disableHighContrast(),
+                    'help': () => this.announceHelp()
+                };
+                
+                for (const [phrase, action] of Object.entries(commands)) {
+                    if (command.includes(phrase)) {
+                        action();
+                        this.announce(`Command executed: ${phrase}`);
+                        break;
+                    }
+                }
+            }
+
+            setupFocusManagement() {
+                // Enhanced focus management
+                document.addEventListener('focusin', (e) => {
+                    this.focusedElement = e.target;
+                    
+                    // Announce focused element to screen readers
+                    const label = e.target.getAttribute('aria-label') || e.target.textContent || e.target.value;
+                    if (label) {
+                        this.announce(`Focused: ${label}`);
+                    }
+                });
+                
+                // Ensure focus is visible
+                const style = document.createElement('style');
+                style.textContent = `
+                    *:focus {
+                        outline: 2px solid var(--primary) !important;
+                        outline-offset: 2px !important;
+                    }
+                    .btn:focus {
+                        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5) !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            setupAccessibilityShortcuts() {
+                // Accessibility keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    // Alt + H: Help
+                    if (e.altKey && e.key === 'h') {
+                        e.preventDefault();
+                        this.announceHelp();
+                    }
+                    
+                    // Alt + C: Toggle high contrast
+                    if (e.altKey && e.key === 'c') {
+                        e.preventDefault();
+                        this.isHighContrast ? this.disableHighContrast() : this.enableHighContrast();
+                    }
+                    
+                    // Alt + V: Toggle voice control
+                    if (e.altKey && e.key === 'v') {
+                        e.preventDefault();
+                        this.toggleVoiceControl();
+                    }
+                });
+            }
+
+            announceHelp() {
+                const helpText = `
+                    Flappy Bird AI Game Help:
+                    Use Tab to navigate between controls.
+                    Press Enter or Space to activate buttons.
+                    Use arrow keys to navigate game controls.
+                    Press Escape to close modals.
+                    Keyboard shortcuts:
+                    Alt + H for help,
+                    Alt + C to toggle high contrast,
+                    Alt + V to toggle voice control.
+                    Voice commands include: start game, stop game, show stats, hide stats.
+                `;
+                this.announce(helpText, true);
+            }
+
+            toggleVoiceControl() {
+                if (this.recognition) {
+                    if (this.isVoiceControlEnabled) {
+                        this.recognition.stop();
+                        this.isVoiceControlEnabled = false;
+                        this.announce('Voice control disabled');
+                    } else {
+                        this.recognition.start();
+                        this.isVoiceControlEnabled = true;
+                        this.announce('Voice control enabled. Say commands like start game, stop game, or show stats');
+                    }
+                }
+            }
+
+            createAccessibilityControls() {
+                // Create accessibility control panel
+                const controlPanel = document.createElement('div');
+                controlPanel.id = 'accessibility-controls';
+                controlPanel.setAttribute('aria-label', 'Accessibility Controls');
+                controlPanel.style.cssText = `
+                    position: fixed;
+                    top: 10px;
+                    right: 10px;
+                    background: var(--dark-surface-elevated);
+                    border: 1px solid var(--border-color);
+                    border-radius: var(--border-radius-sm);
+                    padding: 8px;
+                    z-index: 1002;
+                    display: none;
+                `;
+                
+                controlPanel.innerHTML = `
+                    <button id="toggle-high-contrast" class="btn btn-small" aria-label="Toggle High Contrast Mode">
+                        🎨 Contrast
+                    </button>
+                    <button id="toggle-voice-control" class="btn btn-small" aria-label="Toggle Voice Control">
+                        🎤 Voice
+                    </button>
+                    <button id="accessibility-help" class="btn btn-small" aria-label="Accessibility Help">
+                        ❓ Help
+                    </button>
+                `;
+                
+                document.body.appendChild(controlPanel);
+                
+                // Show/hide controls with Alt + A
+                document.addEventListener('keydown', (e) => {
+                    if (e.altKey && e.key === 'a') {
+                        e.preventDefault();
+                        controlPanel.style.display = controlPanel.style.display === 'none' ? 'flex' : 'none';
+                    }
+                });
+                
+                // Wire up control buttons
+                document.getElementById('toggle-high-contrast').addEventListener('click', () => {
+                    this.isHighContrast ? this.disableHighContrast() : this.enableHighContrast();
+                });
+                
+                document.getElementById('toggle-voice-control').addEventListener('click', () => {
+                    this.toggleVoiceControl();
+                });
+                
+                document.getElementById('accessibility-help').addEventListener('click', () => {
+                    this.announceHelp();
+                });
+            }
+
+            detectAccessibilityPreferences() {
+                // Detect and respect user's accessibility preferences
+                
+                // Reduced motion
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    document.body.classList.add('reduce-motion');
+                    this.announce('Reduced motion mode detected and enabled');
+                }
+                
+                // Large text
+                if (window.matchMedia('(prefers-font-size: large)').matches) {
+                    this.enableLargeText();
+                }
+                
+                // Color scheme
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    // Already using dark theme
+                    this.announce('Dark theme active');
+                }
+            }
+
+            enableLargeText() {
+                this.isLargeText = true;
+                document.body.classList.add('large-text');
+                
+                const style = document.createElement('style');
+                style.textContent = `
+                    .large-text {
+                        font-size: 1.2em;
+                    }
+                    .large-text .btn {
+                        font-size: 1.1em;
+                        padding: 12px 20px;
+                    }
+                    .large-text .header h1 {
+                        font-size: 2.2em;
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                this.announce('Large text mode enabled');
+            }
+        }
+
+        // Initialize Accessibility Manager
+        document.addEventListener('DOMContentLoaded', () => {
+            window.accessibilityManager = new AccessibilityManager();
+        });
+    </script>
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Settings</h2>
+          <button class="modal-close" id="closeSettings">&times;</button>
+        </div>
+        <div class="modal-body">
+          <h2>Speed</h2>
+          <div class="chip-row" style="margin-top: 8px;">
+            <button id="speed05_settings" class="chip" type="button">½</button>
+            <button id="speed1_settings" class="chip chip-active" type="button">1</button>
+            <button id="speed2_settings" class="chip" type="button">2</button>
+            <button id="speed5_settings" class="chip" type="button">5</button>
+          </div>
+          <h2 style="margin-top:12px;">Resources</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="https://github.com/kuzyurt/flappy_bird_AI-AGENT" target="_blank" class="btn btn-secondary btn-small">GitHub</a>
+            <a href="https://github.com/kuzyurt/flappy_bird_AI-AGENT#readme" target="_blank" class="btn btn-secondary btn-small">README</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsModal = document.getElementById('settingsModal');
+        const closeSettings = document.getElementById('closeSettings');
+
+        function openSettings() {
+          if (!settingsModal) return;
+          settingsModal.style.display = 'flex';
+          settingsModal.offsetHeight;
+          settingsModal.classList.add('show');
+          document.body.style.overflow = 'hidden';
+        }
+        function closeSettingsModal() {
+          if (!settingsModal) return;
+          settingsModal.classList.remove('show');
+          setTimeout(() => { settingsModal.style.display = 'none'; document.body.style.overflow = ''; }, 180);
+        }
+        if (settingsBtn) settingsBtn.addEventListener('click', openSettings);
+        if (closeSettings) closeSettings.addEventListener('click', closeSettingsModal);
+        if (settingsModal) settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettingsModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && settingsModal && settingsModal.classList.contains('show')) closeSettingsModal(); });
+
+        function applyChipActive(chips, v) {
+          chips.forEach(btn => btn.classList.remove('chip-active'));
+          const map = {0.5:'settings',1:'settings',2:'settings',5:'settings'};
+          const targetIdSuffix = v === 0.5 ? 'speed05' : `speed${v}`;
+          chips.forEach(btn => { if (btn.id.includes(targetIdSuffix)) btn.classList.add('chip-active'); });
+        }
+        function setSpeed(v) {
+          window.speedMultiplier = v;
+          // Update slider and label if present
+          const speedControl = document.getElementById('speedControl');
+          const speedValue = document.getElementById('speedValue');
+          if (speedControl) speedControl.value = v;
+          if (speedValue) speedValue.textContent = `${parseFloat(v.toFixed(2))}x`;
+
+          const settingsChips = ['speed05_settings','speed1_settings','speed2_settings','speed5_settings']
+            .map(id => document.getElementById(id))
+            .filter(Boolean);
+          applyChipActive(settingsChips, v);
+
+          const bottomChips = ['speed05','speed1','speed2','speed5']
+            .map(id => document.getElementById(id))
+            .filter(Boolean);
+          bottomChips.forEach(btn => btn.classList.remove('chip-active'));
+          const bottomTarget = document.getElementById(v === 0.5 ? 'speed05' : `speed${v}`);
+          if (bottomTarget) bottomTarget.classList.add('chip-active');
+        }
+        const speed05s = document.getElementById('speed05_settings');
+        const speed1s = document.getElementById('speed1_settings');
+        const speed2s = document.getElementById('speed2_settings');
+        const speed5s = document.getElementById('speed5_settings');
+        if (speed05s) speed05s.addEventListener('click', () => setSpeed(0.5));
+        if (speed1s) speed1s.addEventListener('click', () => setSpeed(1));
+        if (speed2s) speed2s.addEventListener('click', () => setSpeed(2));
+        if (speed5s) speed5s.addEventListener('click', () => setSpeed(5));
+
+        const speed05 = document.getElementById('speed05');
+        const speed1 = document.getElementById('speed1');
+        const speed2 = document.getElementById('speed2');
+        const speed5 = document.getElementById('speed5');
+        if (speed05) speed05.addEventListener('click', () => setSpeed(0.5));
+        if (speed1) speed1.addEventListener('click', () => setSpeed(1));
+        if (speed2) speed2.addEventListener('click', () => setSpeed(2));
+        if (speed5) speed5.addEventListener('click', () => setSpeed(5));
+      });
+    </script>
+
+    <script src="i18n.js"></script>
+</body>
+</html>

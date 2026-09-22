@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flappy Bird AI Demo - Advanced Neural Network Showcase</title>
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.14.0/dist/ort.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4facfe;
+            --accent-color: #00f2fe;
+            --dark-bg: #0f172a;
+            --dark-surface: #1e293b;
+            --dark-surface-elevated: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+            --border-radius-lg: 20px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark-bg);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+
+        .container {
+            background: var(--dark-surface);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 18px; /* Increased from 14px */
+            max-width: 1200px;
+            width: 100%;
+            height: 100vh;
+            max-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px; /* Increased from 16px */
+            align-items: stretch;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-sizing: border-box;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 12px; /* Increased from 8px */
+            height: 100%;
+            overflow: hidden;
+            margin-top: 4px; /* Added small top margin to move content slightly downward */
+        }
+
+        .header {
+            text-align: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px; /* Increased from 10px */
+            width: 100%;
+        }
+
+        .lang-toggle-header {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .lang-toggle-header .lang-btn {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 32px;
+        }
+
+        .lang-toggle-header .lang-btn:hover {
+            background: rgba(79, 172, 254, 0.1);
+            border-color: rgba(79, 172, 254, 0.3);
+            color: var(--primary-color);
+        }
+
+        .lang-toggle-header .lang-btn.active {
+            background: rgba(79, 172, 254, 0.2);
+            border-color: rgba(79, 172, 254, 0.4);
+            color: #fff;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 0 8px 0; /* Increased from 6px */
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin: 0 auto;
+            max-width: 500px;
+            line-height: 1.3;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            margin-bottom: 8px; /* Increased from 6px */
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .header-badge::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            background: var(--success);
+            border-radius: 50%;
+        }
+
+        .game-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px; /* Increased from 6px */
+            flex: 0 1 auto; /* Changed from flex: 1 to prevent excessive expansion */
+            align-items: center;
+            min-height: 0;
+            justify-content: flex-start; /* Changed from center to top-align */
+            position: relative;
+            margin-top: -6px; /* Reduced upward movement from -8px to -6px */
+        }
+
+        .game-container {
+            position: relative;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            background: var(--dark-surface);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.2s ease;
+            width: 100%;
+            max-width: 300px; /* Reduced from 320px */
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 2/3;
+            height: auto;
+            max-height: 100%;
+            z-index: 1;
+        }
+
+        .game-container:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        #game {
+            display: block;
+            border: none;
+            background: #000000; /* Changed from blue gradient to black */
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            z-index: 10;
+        }
+
+        .game-overlay.show {
+            display: flex;
+        }
+
+        .game-overlay h2 {
+            font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        .game-overlay p {
+            font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+        }
+
+        .game-overlay-stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .overlay-stat {
+            text-align: center;
+        }
+
+        .overlay-stat-value {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .overlay-stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            width: 100%;
+            flex-shrink: 0;
+            z-index: 20;
+            position: relative;
+        }
+
+        .main-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            width: 100%;
+            max-width: 380px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            min-width: 120px;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #3d8bfd;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--dark-surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(51, 65, 85, 0.8);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-icon {
+            font-size: 1em;
+        }
+
+        .stats-panel {
+            background: var(--dark-surface);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .stat-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .model-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--warning);
+            flex-shrink: 0;
+        }
+
+        .status-indicator.ready {
+            background: var(--success);
+        }
+
+        #modelStatus {
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .model-status.ready #modelStatus {
+            color: var(--success);
+        }
+
+        .control-group {
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--border-radius);
+            padding: 10px;
+        }
+
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(79, 172, 254, 0.12);
+            border: 1px solid rgba(79, 172, 254, 0.28);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            font-size: 0.85rem;
+        }
+        
+        .chip:hover {
+            background: rgba(79, 172, 254, 0.2);
+            border-color: rgba(79, 172, 254, 0.5);
+        }
+        
+        .chip .kbd {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.75em;
+            opacity: 0.7;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            margin-bottom: 6px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(79, 172, 254, 0.4);
+        }
+
+        .ai-info-card {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: var(--border-radius);
+            padding: 12px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .ai-info-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+        }
+
+        .ai-info-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* GitHub Links Styles */
+        .github-links {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .github-link,
+        .readme-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-sm);
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .github-link:hover,
+        .readme-link:hover {
+            background: rgba(79, 172, 254, 0.1);
+            border-color: rgba(79, 172, 254, 0.3);
+            color: var(--primary-color);
+        }
+
+        .github-link svg,
+        .readme-link svg {
+            width: 16px;
+            height: 16px;
+            opacity: 0.8;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--dark-surface);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            max-width: 600px;
+            max-height: 80vh;
+            width: 90%;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Language toggle */
+        .lang-toggle {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-left: auto;
+            margin-right: 12px;
+        }
+        
+        .lang-btn {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .lang-btn:hover {
+            background: rgba(79, 172, 254, 0.1);
+            border-color: rgba(79, 172, 254, 0.3);
+            color: var(--primary-color);
+        }
+        
+        .lang-btn.active {
+            background: rgba(79, 172, 254, 0.2);
+            border-color: rgba(79, 172, 254, 0.4);
+            color: #fff;
+        }
+
+        .lang-toggle-main {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Language sections visibility */
+        #readmeModal .lang-section { display: none; }
+        #readmeModal[data-lang="de"] .lang-de { display: block; }
+        #readmeModal[data-lang="en"] .lang-en { display: block; }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            max-height: calc(80vh - 80px);
+        }
+
+        .modal-body h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0 0 16px 0;
+            color: var(--primary-color);
+        }
+
+        .modal-body h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 24px 0 12px 0;
+            color: var(--primary-color);
+        }
+
+        .modal-body p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin: 0 0 16px 0;
+        }
+
+        .modal-body ul,
+        .modal-body ol {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin: 0 0 16px 0;
+            padding-left: 20px;
+        }
+
+        .modal-body li {
+            margin-bottom: 8px;
+        }
+
+        .modal-body strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Responsive scaling for different screen sizes */
+        @media (max-height: 700px) {
+            .game-container {
+                max-width: 260px; /* Reduced from 280px */
+            }
+            
+            .header h1 {
+                font-size: 1.7rem; /* Reduced from 1.8rem */
+            }
+            
+            .header p {
+                font-size: 0.8rem; /* Reduced from 0.85rem */
+            }
+            
+            .game-section {
+                margin-top: -10px; /* Less upward movement for smaller screens */
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .game-container {
+                max-width: 220px; /* Reduced from 240px */
+            }
+            
+            .btn {
+                padding: 6px 10px; /* Reduced from 8px 12px */
+                font-size: 0.75rem; /* Reduced from 0.8rem */
+                min-width: 90px; /* Reduced from 100px */
+            }
+            
+            .header h1 {
+                font-size: 1.4rem; /* Reduced from 1.5rem */
+            }
+            
+            .container {
+                padding: 8px; /* Reduced padding for very small screens */
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr 280px;
+                gap: 20px;
+            }
+            
+            .game-container {
+                max-width: 300px; /* Adjusted from 320px */
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr auto;
+                gap: 16px;
+            }
+            
+            .header-top {
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+                margin-bottom: 8px;
+            }
+            
+            .lang-toggle-header {
+                order: -1;
+            }
+            
+            .game-section {
+                flex-direction: row;
+                align-items: flex-start;
+                gap: 12px;
+                margin-top: -8px;
+            }
+            
+            .game-container {
+                max-width: 100%;
+                height: 60vh;
+                min-height: 300px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                justify-content: center;
+                height: 100%;
+            }
+            
+            .stats-panel {
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 10px;
+                gap: 10px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+                min-width: 280px;
+            }
+        }
+    </style>
+</head>
+<body data-lang="de">
+    <div class="container">
+        <div class="main-content">
+            <div class="header">
+                <div class="header-top">
+                    <div class="header-badge" data-i18n="header_badge">Neural Network Powered</div>
+                    <div class="lang-toggle-header" role="group" aria-label="Language toggle">
+                        <button id="btnMainDE" class="lang-btn active" data-lang="de" aria-pressed="true" title="Deutsch">DE</button>
+                        <button id="btnMainEN" class="lang-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
+                    </div>
+                </div>
+                <h1 data-i18n="title_ai">Flappy Bird AI</h1>
+                <p data-i18n="subtitle_ai">Experience advanced deep reinforcement learning in action. Watch as our DQN agent navigates through obstacles with superhuman precision.</p>
+            </div>
+
+            <div class="game-section">
+                <div class="game-container">
+                    <canvas id="game" width="400" height="600"></canvas>
+                    <div id="gameOverlay" class="game-overlay">
+                        <h2>Round Complete</h2>
+                        <div class="game-overlay-stats" id="soloBlock">
+                            <div class="overlay-stat">
+                                <div class="overlay-stat-value" id="finalScore">0</div>
+                                <div class="overlay-stat-label">Score</div>
+                            </div>
+                        </div>
+                        <div class="game-overlay-stats" id="duelBlock" style="display:none">
+                            <div class="overlay-stat">
+                                <div class="overlay-stat-value" id="finalAIScore">0</div>
+                                <div class="overlay-stat-label">AI Score</div>
+                            </div>
+                            <div class="overlay-stat">
+                                <div class="overlay-stat-value" id="finalPlayerScore">0</div>
+                                <div class="overlay-stat-label">Player Score</div>
+                            </div>
+                            <div class="overlay-stat">
+                                <div class="overlay-stat-value" id="finalWinner">–</div>
+                                <div class="overlay-stat-label">Result</div>
+                            </div>
+                        </div>
+                        <div class="game-overlay-stats">
+                            <div class="overlay-stat">
+                                <div class="overlay-stat-value" id="finalTime">0s</div>
+                                <div class="overlay-stat-label">Duration</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="main-controls">
+                        <button id="btnStart" class="btn btn-primary">
+                            <span class="btn-icon">▶</span>
+                            <span data-i18n="start_ai_demo">Start AI Demo</span>
+                        </button>
+                        <button id="btnReset" class="btn btn-secondary">
+                            <span class="btn-icon">🔄</span>
+                            <span data-i18n="reset_session">Reset Session</span>
+                        </button>
+                    </div>
+                    <div class="mode-controls" style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button id="modeAIOnly" class="btn btn-secondary btn-small" data-i18n="ai_only">AI Only</button>
+                        <button id="modeAIDuel" class="btn btn-secondary btn-small" data-i18n="ai_vs_player">AI vs Player</button>
+                        <button id="modePlayerOnly" class="btn btn-secondary btn-small" data-i18n="player_only">Player Only</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <div class="model-status" id="modelStatusContainer">
+                <div id="statusIndicator" class="status-indicator"></div>
+                <span id="modelStatus" data-i18n="initializing_nn">Initializing Neural Network...</span>
+            </div>
+
+            <div class="ai-info-card">
+                <div class="ai-info-title" data-i18n="dqn_title">Deep Q-Network</div>
+                <div class="ai-info-text" data-i18n="dqn_description">Advanced RL algorithm with experience replay and target network stabilization</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label" data-i18n="ai_score">AI Score</div>
+                    <div id="aiScore" class="stat-value">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label" data-i18n="player_score">Player Score</div>
+                    <div id="playerScore" class="stat-value">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label" data-i18n="time">Time</div>
+                    <div id="timer" class="stat-value">0s</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label" data-i18n="episode">Episode</div>
+                    <div id="episode" class="stat-value">1</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label" data-i18n="action">Action</div>
+                    <div id="action" class="stat-value">–</div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="speed" class="control-label" data-i18n="simulation_speed">Simulation Speed <span id="speedValue" class="kbd" style="margin-left:8px;">1x</span></label>
+                <div class="chip-row">
+                    <button id="speed025" class="chip" type="button">0.25x <span class="kbd">Q</span></button>
+                    <button id="speed05" class="chip" type="button">0.5x <span class="kbd">W</span></button>
+                    <button id="speed1" class="chip" type="button">1x</button>
+                    <button id="speed2" class="chip" type="button">2x</button>
+                    <button id="speed3" class="chip" type="button">3x</button>
+                    <button id="speed5" class="chip" type="button">5x</button>
+                </div>
+                <input type="range" id="speed" min="0.25" max="5" step="0.25" value="1" style="margin-top: 8px;">
+            </div>
+
+            <!-- GitHub Repository Links -->
+            <div class="control-group">
+                <div class="github-links">
+                    <a href="https://github.com/kuzyurt/flappy_bird_AI-AGENT" target="_blank" class="github-link">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                        GitHub Repository
+                    </a>
+                    <button id="readmeBtn" class="readme-link">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                        </svg>
+                        README.md
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- README Modal -->
+    <div id="readmeModal" class="modal" data-lang="de">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>README.md</h2>
+                <div class="lang-toggle" role="group" aria-label="Language toggle">
+                    <button id="btnDE" class="lang-btn active" data-lang="de" aria-pressed="true" title="Deutsch">DE</button>
+                    <button id="btnEN" class="lang-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
+                </div>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body lang-section lang-de" lang="de">
+                <h1>🐦 Flappy Bird AI Agent</h1>
+                <p>Ein intelligenter Agent, der Flappy Bird mit Deep Q-Learning (DQN) spielt.</p>
+                
+                <h2>🚀 Features</h2>
+                <ul>
+                    <li><strong>Deep Q-Network (DQN)</strong> - Reinforcement Learning Algorithmus</li>
+                    <li><strong>Web-Demo</strong> - Interaktive Visualisierung im Browser</li>
+                    <li><strong>Training Monitoring</strong> - TensorBoard Integration</li>
+                    <li><strong>Model Export</strong> - ONNX Format für Web-Deployment</li>
+                </ul>
+
+                <h2>🎮 Wie es funktioniert</h2>
+                <p>Der Agent lernt durch Versuch und Irrtum, indem er:</p>
+                <ol>
+                    <li>Den aktuellen Spielzustand beobachtet</li>
+                    <li>Eine Aktion wählt (springen oder nicht springen)</li>
+                    <li>Eine Belohnung erhält basierend auf dem Ergebnis</li>
+                    <li>Seine Strategie entsprechend anpasst</li>
+                </ol>
+
+                <h2>📊 Training</h2>
+                <p>Das Modell wurde über mehrere Episoden trainiert und erreicht eine hohe Erfolgsrate beim Navigieren durch die Röhren.</p>
+
+                <h2>🔧 Technologie</h2>
+                <ul>
+                    <li><strong>Python</strong> - Hauptprogrammiersprache</li>
+                    <li><strong>PyTorch</strong> - Deep Learning Framework</li>
+                    <li><strong>Stable Baselines3</strong> - RL Algorithmen</li>
+                    <li><strong>ONNX</strong> - Model Export</li>
+                    <li><strong>JavaScript</strong> - Web-Interface</li>
+                </ul>
+            </div>
+            <div class="modal-body lang-section lang-en" lang="en">
+                <h1>🐦 Flappy Bird AI Agent</h1>
+                <p>An intelligent agent that plays Flappy Bird using Deep Q-Learning (DQN).
+                </p>
+
+                <h2>🚀 Features</h2>
+                <ul>
+                    <li><strong>Deep Q-Network (DQN)</strong> - Reinforcement Learning algorithm</li>
+                    <li><strong>Web Demo</strong> - Interactive visualization in the browser</li>
+                    <li><strong>Training Monitoring</strong> - TensorBoard integration</li>
+                    <li><strong>Model Export</strong> - ONNX format for web deployment</li>
+                </ul>
+
+                <h2>🎮 How it works</h2>
+                <p>The agent learns by trial and error by:</p>
+                <ol>
+                    <li>Observing the current game state</li>
+                    <li>Choosing an action (jump or no jump)</li>
+                    <li>Receiving a reward based on the outcome</li>
+                    <li>Updating its strategy accordingly</li>
+                </ol>
+
+                <h2>📊 Training</h2>
+                <p>The model was trained over multiple episodes and achieves a high success rate navigating through the pipes.</p>
+
+                <h2>🔧 Technology</h2>
+                <ul>
+                    <li><strong>Python</strong> - Primary programming language</li>
+                    <li><strong>PyTorch</strong> - Deep learning framework</li>
+                    <li><strong>Stable Baselines3</strong> - RL algorithms</li>
+                    <li><strong>ONNX</strong> - Model export</li>
+                    <li><strong>JavaScript</strong> - Web interface</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Resize gameplay frame to avoid clipping and preserve 2:3 ratio
+        function resizeGame() {
+            const container = document.querySelector('.game-container');
+            const gameSection = document.querySelector('.game-section');
+            const controls = document.querySelector('.controls');
+            if (!container || !gameSection || !controls) return;
+
+            // Available space within the game section excluding controls and vertical gap
+            const styles = window.getComputedStyle(gameSection);
+            const gap = parseFloat(styles.rowGap || styles.gap || '0');
+            const availableHeight = Math.max(0, gameSection.clientHeight - controls.offsetHeight - gap);
+            const availableWidth = gameSection.clientWidth;
+
+            // Maintain width:height = 2:3 (same as canvas 300x450)
+            const ratio = 2 / 3;
+            const maxWidthByHeight = availableHeight * ratio;
+            const targetWidth = Math.max(160, Math.min(availableWidth, maxWidthByHeight));
+            const targetHeight = Math.round(targetWidth / ratio);
+
+            container.style.width = `${Math.floor(targetWidth)}px`;
+            container.style.height = `${targetHeight}px`;
+        }
+
+        // Initialize size when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            resizeGame();
+
+            // i18n: README language toggle
+            const modal = document.getElementById('readmeModal');
+            const btnDE = document.getElementById('btnDE');
+            const btnEN = document.getElementById('btnEN');
+            if (modal && btnDE && btnEN) {
+                const setLang = (lang) => {
+                    modal.setAttribute('data-lang', lang);
+                    btnDE.classList.toggle('active', lang === 'de');
+                    btnEN.classList.toggle('active', lang === 'en');
+                    btnDE.setAttribute('aria-pressed', String(lang === 'de'));
+                    btnEN.setAttribute('aria-pressed', String(lang === 'en'));
+                };
+                btnDE.addEventListener('click', () => setLang('de'));
+                btnEN.addEventListener('click', () => setLang('en'));
+            }
+        });
+
+        // Update size on viewport changes
+        window.addEventListener('resize', resizeGame);
+        window.addEventListener('orientationchange', resizeGame);
+    </script>
+    <script src="i18n.js"></script>
+</body>
+</html>

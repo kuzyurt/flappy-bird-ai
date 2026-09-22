@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.8, 3.9, '3.10', 3.11]
+
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y python3-dev
+        # Install display server for pygame (headless)
+        sudo apt-get install -y xvfb
+    
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Lint with flake8
+      run: |
+        pip install flake8
+        # stop the build if there are Python syntax errors or undefined names
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
+        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+    
+    - name: Test imports
+      run: |
+        # Test that all modules can be imported
+        python -c "import sys; sys.path.append('src'); from dqn_agent import FlappyBirdDQNAgent"
+        python -c "import sys; sys.path.append('src'); from flappy_bird_env import FlappyBirdEnv"
+        python -c "import sys; sys.path.append('src'); from flappy_bird import Game"
+    
+    - name: Test scripts syntax
+      run: |
+        # Check that scripts have valid syntax
+        python -m py_compile scripts/train_agent.py
+        python -m py_compile scripts/evaluate_agent.py
+        python -m py_compile scripts/visualize_training.py
+        python -m py_compile examples/quick_start.py
+        python -m py_compile examples/training_example.py
+    
+    - name: Test environment creation
+      run: |
+        # Test environment creation (headless)
+        export DISPLAY=:99
+        Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &
+        python -c "
+import sys
+sys.path.append('src')
+from flappy_bird_env import FlappyBirdEnv
+import os
+os.environ['SDL_VIDEODRIVER'] = 'dummy'
+env = FlappyBirdEnv()
+print('Environment created successfully')
+env.close()
+"
+
+  code-quality:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install black isort
+    
+    - name: Check code formatting with black
+      run: |
+        black --check --diff .
+    
+    - name: Check import sorting with isort
+      run: |
+        isort --check-only --diff .
