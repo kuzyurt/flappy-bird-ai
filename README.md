@@ -1,8 +1,7 @@
 # Flappy Bird AI
 
-A small reinforcement learning project: an agent that learns to play Flappy Bird.
-I started this in September 2025 to get my hands dirty with DQN, and cleaned it
-up a year later so it actually runs with one command and is easy to browse.
+A reinforcement learning project where a Deep Q-Network (DQN) agent learns to
+play Flappy Bird from scratch in Pygame, paired with an ONNX browser demo.
 
 ![AI playing Flappy Bird](preview.gif)
 
@@ -10,13 +9,15 @@ Video version with the browser demo included: [demo.mp4](demo.mp4)
 
 ## What it does
 
-The agent sees 4 numbers (bird height, velocity, distance to the next pipe,
-height difference to the gap) and decides every frame: flap or do nothing.
-Reward is simple: +1 per pipe, -1 on death, nothing otherwise. That turned out
-to be more stable than rewarding "staying alive" every frame.
+The agent sees 4 normalized numbers (bird height, velocity, horizontal distance
+to the next pipe, vertical offset from the gap center) and picks one of two
+actions every frame: flap or do nothing. The default reward is sparse (`+1` per
+pipe passed, `-1` on death, `0` otherwise), which stays more stable than
+rewarding every survived frame.
 
-Typical scores with the shipped model are 10-30, with outliers up to ~40.
-Humans usually get 5-10, so it beats me comfortably.
+In headless evaluation (`python run.py --eval`), the shipped model
+(`models/best_model.zip`) averages around ~13–30+ pipes depending on pipe
+spawns, with longer runs reaching 50–65+.
 
 ## Run it
 
@@ -36,59 +37,66 @@ python run.py --eval         # score check without a window
 python run.py --train-quick  # 10k steps, just to verify training works
 ```
 
-The browser demo runs the same policy exported to ONNX, so no Python needed
-once the page is served. There are three modes on the page: AI only,
-AI vs. player, and player only.
+The browser demo (`web_models/game_demo.html`, plus mobile view at
+`web_models/flappy_bird_mobile.html`) runs the exact same policy exported from
+`models/best_model.zip` to ONNX via `scripts/export_to_onnx.py`. Three modes are
+available on the page: AI only, AI vs. player, and player only.
 
 ## How training works
 
-Standard DQN from Stable-Baselines3, wrapped around a small Pygame
-implementation of Flappy Bird. Nothing fancy:
+Standard DQN from Stable-Baselines3 (`MlpPolicy`, `[64, 64]` hidden layers),
+wrapped around a Pygame implementation of Flappy Bird:
 
-- MLP policy, 4 inputs, 2 actions
-- replay buffer 100k-200k, gamma 0.99
-- exploration fraction 0.2-0.3, never fully greedy
-- sparse reward (+1 pipe / -1 death)
+- 4 normalized inputs, 2 discrete actions (`0` wait, `1` flap)
+- `gamma = 0.99`, replay buffer `100k–200k` (`150k` for `models/best_model.zip`)
+- nonzero final exploration (`exploration_final_eps = 0.05`)
+- sparse reward (`+1` pipe / `-1` death) with optional proportional prioritized replay (`--per`)
 
-Longer configs live in `scripts/train_agent.py`:
+Training presets live in `scripts/train_agent.py`:
 
 ```bash
-python scripts/train_agent.py --config standard    # ~200k steps, decent
-python scripts/train_agent.py --config intensive   # ~500k steps, better
-python scripts/train_agent.py --list-configs       # show all
+python scripts/train_agent.py --config standard    # 200k steps
+python scripts/train_agent.py --config intensive   # 500k steps
+python scripts/train_agent.py --list-configs       # show all presets
 ```
-
-There is a longer writeup of what went wrong at 12M steps (policy collapse,
-replay buffer saturation) in `docs/ML_ENGINEER_REVIEW.md`. Short version:
-prioritized replay + sparse rewards + longer exploration fixed most of it.
 
 ## Repo layout
 
-```
-run.py               # start here, one command for everything
+```text
+run.py                 # one-command CLI runner
 src/
-  flappy_bird.py     # game + rendering (physics kept stable for the trained model)
-  flappy_bird_env.py # 4-value state, sparse reward
-  dqn_agent.py       # DQN setup, callbacks
+  flappy_bird.py       # game engine + rendering (physics synced with web_models/app.js)
+  flappy_bird_env.py   # 4-value normalized state, sparse/shaped reward
+  dqn_agent.py         # Gymnasium wrapper, SB3 DQN setup, optional PER-lite buffer
 scripts/
-  train_agent.py     # training presets
-  evaluate_agent.py  # eval + live demo with speed keys 1-6
+  train_agent.py       # training presets and session logging
+  evaluate_agent.py    # evaluation + live demo with speed keys 1-6
+  export_to_onnx.py    # export SB3 DQN .zip to ONNX for browser inference
+  visualize_training.py
+  batch_evaluate_sessions.py
+  make_demo_video.py
+examples/
+  quick_start.py       # load shipped model and run a demo/eval
+  training_example.py  # train and evaluate using presets
 web_models/
-  game_demo.html     # browser demo (ONNX, works offline after first load)
-  flappy_bird_dqn.onnx
+  game_demo.html       # desktop browser demo (ONNX Runtime Web)
+  flappy_bird_mobile.html
+  app.js               # browser game physics + ONNX inference
+  flappy_bird_dqn.onnx # ONNX export of models/best_model.zip
 models/best_model.zip  # shipped pretrained model
-tests/               # smoke tests, run with pytest
-docs/                # install / training / api notes
+tests/                 # headless smoke tests (pytest tests/ -v)
+docs/                  # install / training / technical / API notes
 ```
 
 ## Notes
 
-- The game physics haven't changed since training, only the drawing got nicer.
-  If you tweak gravity / pipe speed, retrain - the old model won't transfer.
-- `training_sessions/`, `tensorboard_logs/` and `evaluation_results/` are empty
-  on purpose, they get filled when you train. Kept out of git.
-- Tested on Windows with Python 3.12, Pygame 2.6, SB3 2.7. Should work on
-  macOS/Linux too, the web demo definitely does.
+- Physics constants in `src/flappy_bird.py` and `web_models/app.js` are kept in
+  sync for `400x600` canvas dimensions and `y = 554` floor boundary. If you
+  change gravity or pipe speed, retrain and re-export ONNX.
+- `training_sessions/` and `evaluation_results/` start empty (`.gitkeep`) and
+  are populated when you run training or comprehensive evaluation.
+- Tested on Windows with Python 3.12, Pygame 2.6.1, Stable-Baselines3 2.7.0, and
+  Gymnasium 1.2.0.
 
 ## License
 

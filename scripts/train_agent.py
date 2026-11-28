@@ -136,7 +136,7 @@ def save_training_config(config, session_dir):
         json.dump(config, f, indent=2)
     print(f"Training configuration saved to: {config_path}")
 
-def plot_training_progress(callback, session_dir):
+def plot_training_progress(callback, session_dir, show_plots=False):
     """Create and save training progress plots"""
     if not callback.episode_rewards:
         print("No training data to plot")
@@ -209,10 +209,12 @@ def plot_training_progress(callback, session_dir):
     plt.tight_layout()
     plot_path = os.path.join(session_dir, "plots", "training_progress.png")
     plt.savefig(plot_path, dpi=300, bbox_inches='tight')
-    plt.show()
+    if show_plots:
+        plt.show()
+    plt.close(fig)
     print(f"Training plots saved to: {plot_path}")
 
-def train_agent(config_name='standard', custom_config=None, session_dir=None, load_model_path=None):
+def train_agent(config_name='standard', custom_config=None, session_dir=None, load_model_path=None, show_plots=False):
     """
     Train the DQN agent with specified configuration
     
@@ -251,8 +253,10 @@ def train_agent(config_name='standard', custom_config=None, session_dir=None, lo
     name = config.pop('name', '')
     description = config.pop('description', '')
     
-    # Update tensorboard log path
+    # Keep session outputs isolated inside session_dir so shipped models/best_model.zip is untouched
     config['tensorboard_log'] = os.path.join(session_dir, "tensorboard_logs")
+    config['model_dir'] = os.path.join(session_dir, "models")
+    config['log_dir'] = os.path.join(session_dir, "logs")
     
     # Create and setup agent
     print("Creating DQN Agent...")
@@ -293,7 +297,7 @@ def train_agent(config_name='standard', custom_config=None, session_dir=None, lo
         
         # Create training plots
         print("Creating training progress plots...")
-        plot_training_progress(callback, session_dir)
+        plot_training_progress(callback, session_dir, show_plots=show_plots)
         
         # Quick evaluation
         print("\nPerforming quick evaluation...")

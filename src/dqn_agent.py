@@ -6,6 +6,7 @@ on the Flappy Bird environment with infinite auto-generated maps.
 """
 
 import os
+import sys
 import numpy as np
 import matplotlib.pyplot as plt
 from stable_baselines3 import DQN
@@ -23,6 +24,9 @@ try:
     from flappy_bird_env import FlappyBirdEnv
 except ImportError:
     from src.flappy_bird_env import FlappyBirdEnv
+
+# Allow `DQN.load("models/best_model.zip")` even when imported as `src.dqn_agent`
+sys.modules.setdefault("dqn_agent", sys.modules[__name__])
 
 class FlappyBirdGymEnv(gym.Env):
     """
@@ -331,6 +335,8 @@ class FlappyBirdDQNAgent:
                  per_alpha_end: float | None = None,
                  per_alpha_anneal_steps: int | None = None,
                  per_eps: float = 1e-6,
+                 model_dir: str = "models",
+                 log_dir: str = "logs",
                  ):
         """
         Initialize the DQN agent with hyperparameters
@@ -366,15 +372,18 @@ class FlappyBirdDQNAgent:
             self.hyperparams['replay_buffer_kwargs'] = rb_kwargs
         
         self.reward_mode = reward_mode
+        self.model_dir = model_dir
+        self.log_dir = log_dir
         
         self.model = None
         self.env = None
         self.eval_env = None
         
         # Create directories
-        os.makedirs("models", exist_ok=True)
-        os.makedirs("logs", exist_ok=True)
-        os.makedirs(tensorboard_log, exist_ok=True)
+        os.makedirs(self.model_dir, exist_ok=True)
+        os.makedirs(self.log_dir, exist_ok=True)
+        if tensorboard_log:
+            os.makedirs(tensorboard_log, exist_ok=True)
     
     def create_environment(self, render=False):
         """Create and return the training environment"""
@@ -385,7 +394,7 @@ class FlappyBirdDQNAgent:
         Set up the training environment and model
         """
         # Create training environment
-        self.env = DummyVecEnv([lambda: Monitor(self.create_environment(render=False), "logs/", info_keywords=("score",))])
+        self.env = DummyVecEnv([lambda: Monitor(self.create_environment(render=False), self.log_dir, info_keywords=("score",))])
         
         # Create evaluation environment
         self.eval_env = DummyVecEnv([lambda: self.create_environment(render=False)])
@@ -436,7 +445,7 @@ class FlappyBirdDQNAgent:
         # Create callbacks
         callback = TrainingCallback(
             check_freq=save_freq,
-            log_dir="logs/",
+            log_dir=self.log_dir,
             verbose=1,
             early_stop_reward=early_stop_reward,
             lr_reduce_trigger=lr_reduce_trigger,
@@ -447,8 +456,8 @@ class FlappyBirdDQNAgent:
         
         eval_callback = EvalCallback(
             self.eval_env,
-            best_model_save_path="models/",
-            log_path="logs/",
+            best_model_save_path=self.model_dir,
+            log_path=self.log_dir,
             eval_freq=save_freq,
             deterministic=True,
             render=False,
@@ -465,10 +474,21 @@ class FlappyBirdDQNAgent:
         )
         
         # Save final model
-        self.model.save("models/final_dqn_flappy_bird")
-        print("Training completed! Model saved to models/final_dqn_flappy_bird")
+        final_path = os.path.join(self.model_dir, "final_dqn_flappy_bird")
+        self.model.save(final_path)
+        print(f"Training completed! Model saved to {final_path}")
         
         return callback
+
+    def save_model(self, save_path: str) -> None:
+        """Save the current trained model to save_path."""
+        if self.model is None:
+            raise RuntimeError("No model to save. Train or load a model first.")
+        parent = os.path.dirname(save_path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        self.model.save(save_path)
+        print(f"Model saved to {save_path}")
     
     def load_model(self, model_path, override_hyperparams=True):
         """Load a pre-trained model, optionally overriding hyperparameters for resume"""
@@ -487,13 +507,14 @@ class FlappyBirdDQNAgent:
         self.model = DQN.load(model_path, custom_objects=custom_objects)
         print(f"Model loaded from {model_path}")
     
-    def evaluate(self, num_episodes: int = 10, render: bool = False, seed: Optional[int] = None, greedy: bool = True):
+    def evaluate(self, num_episodes: int = 10, render: bool = False, seed: Optional[int] = None, greedy: bool = True, max_steps: Optional[int] = None):
         """Evaluate the trained model for a number of episodes.
         Args:
             num_episodes: number of episodes to run
             render: whether to render the environment
             seed: base seed for reproducibility (each episode uses seed+episode)
             greedy: if True, use deterministic (greedy) policy for prediction
+            max_steps: optional per-episode step cap to prevent unbounded rollouts
         Returns:
             rewards (list[float]), scores (list[int])
         """
@@ -508,12 +529,15 @@ class FlappyBirdDQNAgent:
             done = False
             total_reward = 0.0
             score = 0
+            steps = 0
             while not done:
                 action, _ = self.model.predict(obs, deterministic=greedy)
                 obs, reward, done, _, info = env.step(action)
                 total_reward += reward
-                if done:
+                steps += 1
+                if done or (max_steps is not None and steps >= max_steps):
                     score = info.get('score', 0)
+                    break
             rewards.append(total_reward)
             scores.append(score)
         env.close()

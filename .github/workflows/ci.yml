@@ -34,13 +34,10 @@ jobs:
 
     - name: Syntax check
       run: |
-        python -m py_compile run.py
-        python -m py_compile scripts/train_agent.py
-        python -m py_compile scripts/evaluate_agent.py
-        python -m py_compile examples/quick_start.py
+        python -m compileall -q -f run.py src scripts examples tests
 
     - name: Run tests (headless)
       run: |
         export SDL_VIDEODRIVER=dummy
         export SDL_AUDIODRIVER=dummy
-        xvfb-run -a python -m pytest tests/ -q
+        xvfb-run -a python -m pytest tests/ -v

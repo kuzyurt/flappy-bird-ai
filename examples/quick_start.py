@@ -2,77 +2,72 @@
 """
 Quick Start Example - Flappy Bird AI Agent
 
-This script demonstrates how to quickly get started with the Flappy Bird AI agent.
-It loads a pre-trained model and runs a demo game.
+Loads a pre-trained model (or runs a short training pass if none exists) and
+runs a quick demonstration or evaluation.
 
 Usage:
-    python examples/quick_start.py
+    python examples/quick_start.py [--headless] [--episodes 1]
 """
 
+import argparse
+import glob
 import os
 import sys
 
-# Add src directory to path
-sys.path.append(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'src'))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from dqn_agent import FlappyBirdDQNAgent
 
-def main():
-    """Quick start demonstration"""
-    print("🎮 Flappy Bird AI - Quick Start Demo")
-    print("=" * 40)
-    
-    # Initialize agent
-    agent = FlappyBirdDQNAgent()
-    
-    # Check for available models
-    model_paths = [
-        "models/best_model.zip",
-        "logs/best_model.zip",
-        "training_sessions/session_*/models/best_model.zip"
-    ]
-    
-    model_path = None
-    for path in model_paths:
-        if os.path.exists(path):
-            model_path = path
-            break
-    
-    if model_path:
-        print(f"📁 Loading model: {model_path}")
-        agent.load_model(model_path)
-        
-        print("🚀 Starting demo game...")
-        print("Controls:")
-        print("  - Press ENTER to start")
-        print("  - Press 1-6 to change speed")
-        print("  - Press SPACE to pause/resume")
-        print("  - Press ESC to quit")
-        print()
-        
-        # Run demo
-        rewards, scores = agent.evaluate(num_episodes=1, render=True)
-        
-        print(f"🏆 Demo completed!")
-        print(f"   Score: {scores[0]}")
-        print(f"   Reward: {rewards[0]:.2f}")
-        
-    else:
-        print("No trained model found!")
-        print("   Train one first with:")
-        print("   python scripts/train_agent.py --config quick")
-        print()
-        print("Starting a short training run instead...")
 
-        # Quick training
+def find_pretrained_model():
+    candidates = [
+        os.path.join(ROOT, "models", "best_model.zip"),
+        os.path.join(ROOT, "logs", "best_model.zip"),
+    ]
+    candidates.extend(sorted(glob.glob(os.path.join(ROOT, "training_sessions", "session_*", "models", "best_model.zip")), reverse=True))
+    return next((p for p in candidates if os.path.exists(p)), None)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Flappy Bird AI Quick Start")
+    parser.add_argument("--headless", action="store_true", help="Run without opening a game window")
+    parser.add_argument("--episodes", type=int, default=1, help="Number of episodes to run")
+    parser.add_argument("--max-steps", type=int, default=None, help="Optional step cap per episode")
+    args = parser.parse_args()
+
+    print("Flappy Bird AI - Quick Start Demo")
+    print("=" * 40)
+
+    agent = FlappyBirdDQNAgent()
+    model_path = find_pretrained_model()
+
+    if model_path:
+        print(f"Loading model: {os.path.relpath(model_path, ROOT)}")
+        agent.load_model(model_path)
+        if not args.headless:
+            print("Starting desktop demo (press ESC or close window to stop)...")
+            agent.play_game(num_games=args.episodes)
+        else:
+            rewards, scores = agent.evaluate(
+                num_episodes=args.episodes, render=False, max_steps=args.max_steps
+            )
+            print("Demo completed!")
+            print(f"   Scores : {scores}")
+            print(f"   Rewards: {[round(float(r), 2) for r in rewards]}")
+    else:
+        print("No trained model found. Starting a short 10k-step training run...")
+        session_dir = os.path.join(ROOT, "training_sessions", "quick_start")
+        agent = FlappyBirdDQNAgent(
+            tensorboard_log=os.path.join(session_dir, "tensorboard_logs"),
+            model_dir=os.path.join(session_dir, "models"),
+            log_dir=os.path.join(session_dir, "logs"),
+        )
         agent.setup_training(total_timesteps=10000)
         agent.train(total_timesteps=10000, save_freq=2000)
-        print("Quick training completed!")
+        out_path = os.path.join(session_dir, "models", "quick_trained_model.zip")
+        agent.save_model(out_path)
 
-        # Save model
-        os.makedirs("models", exist_ok=True)
-        agent.model.save("models/quick_trained_model")
-        print("Model saved to models/quick_trained_model.zip")
 
 if __name__ == "__main__":
     main()

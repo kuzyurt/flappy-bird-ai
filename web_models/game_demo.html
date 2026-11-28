@@ -805,50 +805,50 @@
         }
     </style>
 </head>
-<body data-lang="de">
+<body data-lang="en">
     <div class="container">
         <div class="main-content">
             <div class="header">
                 <div class="header-top">
                     <div class="header-badge" data-i18n="header_badge">Neural Network Powered</div>
                     <div class="lang-toggle-header" role="group" aria-label="Language toggle">
-                        <button id="btnMainDE" class="lang-btn active" data-lang="de" aria-pressed="true" title="Deutsch">DE</button>
-                        <button id="btnMainEN" class="lang-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
+                        <button id="btnMainDE" class="lang-btn" data-lang="de" aria-pressed="false" title="Deutsch">DE</button>
+                        <button id="btnMainEN" class="lang-btn active" data-lang="en" aria-pressed="true" title="English">EN</button>
                     </div>
                 </div>
                 <h1 data-i18n="title_ai">Flappy Bird AI</h1>
-                <p data-i18n="subtitle_ai">Experience advanced deep reinforcement learning in action. Watch as our DQN agent navigates through obstacles with superhuman precision.</p>
+                <p data-i18n="subtitle_ai">Watch the trained DQN agent navigate obstacles live in the browser or challenge it head-to-head.</p>
             </div>
 
             <div class="game-section">
                 <div class="game-container">
                     <canvas id="game" width="400" height="600"></canvas>
                     <div id="gameOverlay" class="game-overlay">
-                        <h2>Round Complete</h2>
+                        <h2 data-i18n="round_complete">Round Complete</h2>
                         <div class="game-overlay-stats" id="soloBlock">
                             <div class="overlay-stat">
                                 <div class="overlay-stat-value" id="finalScore">0</div>
-                                <div class="overlay-stat-label">Score</div>
+                                <div class="overlay-stat-label" data-i18n="score_overlay">Score</div>
                             </div>
                         </div>
                         <div class="game-overlay-stats" id="duelBlock" style="display:none">
                             <div class="overlay-stat">
                                 <div class="overlay-stat-value" id="finalAIScore">0</div>
-                                <div class="overlay-stat-label">AI Score</div>
+                                <div class="overlay-stat-label" data-i18n="ai_score_overlay">AI Score</div>
                             </div>
                             <div class="overlay-stat">
                                 <div class="overlay-stat-value" id="finalPlayerScore">0</div>
-                                <div class="overlay-stat-label">Player Score</div>
+                                <div class="overlay-stat-label" data-i18n="player_score_overlay">Player Score</div>
                             </div>
                             <div class="overlay-stat">
                                 <div class="overlay-stat-value" id="finalWinner">–</div>
-                                <div class="overlay-stat-label">Result</div>
+                                <div class="overlay-stat-label" data-i18n="result_overlay">Result</div>
                             </div>
                         </div>
                         <div class="game-overlay-stats">
                             <div class="overlay-stat">
                                 <div class="overlay-stat-value" id="finalTime">0s</div>
-                                <div class="overlay-stat-label">Duration</div>
+                                <div class="overlay-stat-label" data-i18n="duration_overlay">Duration</div>
                             </div>
                         </div>
                     </div>
@@ -856,10 +856,7 @@
 
                 <div class="controls">
                     <div class="main-controls">
-                        <button id="btnStart" class="btn btn-primary">
-                            <span class="btn-icon">▶</span>
-                            <span data-i18n="start_ai_demo">Start AI Demo</span>
-                        </button>
+                        <button id="btnStart" class="btn btn-primary">▶ Start AI Duel</button>
                         <button id="btnReset" class="btn btn-secondary">
                             <span class="btn-icon">🔄</span>
                             <span data-i18n="reset_session">Reset Session</span>
@@ -942,13 +939,13 @@
     </div>
 
     <!-- README Modal -->
-    <div id="readmeModal" class="modal" data-lang="de">
+    <div id="readmeModal" class="modal" data-lang="en">
         <div class="modal-content">
             <div class="modal-header">
                 <h2>README.md</h2>
                 <div class="lang-toggle" role="group" aria-label="Language toggle">
-                    <button id="btnDE" class="lang-btn active" data-lang="de" aria-pressed="true" title="Deutsch">DE</button>
-                    <button id="btnEN" class="lang-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
+                    <button id="btnDE" class="lang-btn" data-lang="de" aria-pressed="false" title="Deutsch">DE</button>
+                    <button id="btnEN" class="lang-btn active" data-lang="en" aria-pressed="true" title="English">EN</button>
                 </div>
                 <button class="modal-close" id="closeModal">&times;</button>
             </div>
@@ -1037,7 +1034,7 @@
             const availableHeight = Math.max(0, gameSection.clientHeight - controls.offsetHeight - gap);
             const availableWidth = gameSection.clientWidth;
 
-            // Maintain width:height = 2:3 (same as canvas 300x450)
+            // Maintain width:height = 2:3 (matches canvas 400x600)
             const ratio = 2 / 3;
             const maxWidthByHeight = availableHeight * ratio;
             const targetWidth = Math.max(160, Math.min(availableWidth, maxWidthByHeight));
@@ -1047,28 +1044,7 @@
             container.style.height = `${targetHeight}px`;
         }
 
-        // Initialize size when page loads
-        document.addEventListener('DOMContentLoaded', () => {
-            resizeGame();
-
-            // i18n: README language toggle
-            const modal = document.getElementById('readmeModal');
-            const btnDE = document.getElementById('btnDE');
-            const btnEN = document.getElementById('btnEN');
-            if (modal && btnDE && btnEN) {
-                const setLang = (lang) => {
-                    modal.setAttribute('data-lang', lang);
-                    btnDE.classList.toggle('active', lang === 'de');
-                    btnEN.classList.toggle('active', lang === 'en');
-                    btnDE.setAttribute('aria-pressed', String(lang === 'de'));
-                    btnEN.setAttribute('aria-pressed', String(lang === 'en'));
-                };
-                btnDE.addEventListener('click', () => setLang('de'));
-                btnEN.addEventListener('click', () => setLang('en'));
-            }
-        });
-
-        // Update size on viewport changes
+        document.addEventListener('DOMContentLoaded', resizeGame);
         window.addEventListener('resize', resizeGame);
         window.addEventListener('orientationchange', resizeGame);
     </script>
