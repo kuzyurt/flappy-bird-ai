@@ -15,7 +15,7 @@ from .flappy_bird_env import FlappyBirdEnv
 from .dqn_agent import FlappyBirdDQNAgent
 
 __version__ = "1.0.0"
-__author__ = "Flappy Bird AI Team"
+__author__ = "Abdussamed Kuzyurt"
 
 __all__ = [
     "Game",

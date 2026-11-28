@@ -1,254 +1,81 @@
-# 🛠️ Installation Guide
+# Installation Guide
 
-> **Complete setup instructions for the Flappy Bird AI Agent**
+Setup instructions for **Flappy Bird AI**.
 
-## 📋 Prerequisites
+## Prerequisites
 
-### System Requirements
-- **Python**: 3.8 or higher
+- **Python**: 3.10 or higher (tested with Python 3.10–3.12)
 - **Operating System**: Windows, macOS, or Linux
-- **RAM**: Minimum 4GB (8GB recommended)
-- **Storage**: 500MB free space
+- **RAM**: Minimum 4 GB
 
-### Hardware Recommendations
-- **CPU**: Multi-core processor for faster training
-- **GPU**: NVIDIA GPU with CUDA support (optional, for accelerated training)
-- **Display**: For watching live demos
+## Quick Installation
 
-## 🚀 Quick Installation
-
-### Option 1: Clone Repository
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/flappy-bird-ai.git
+git clone https://github.com/kuzyurt/flappy-bird-ai.git
 cd flappy-bird-ai
 
-# Create virtual environment (recommended)
+# Create and activate a virtual environment
 python -m venv flappy_env
-
-# Activate virtual environment
-# On Windows:
+# Windows:
 flappy_env\Scripts\activate
-# On macOS/Linux:
+# macOS / Linux:
 source flappy_env/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
 ```
 
-### Option 2: Download ZIP
-1. Download the project ZIP file from GitHub
-2. Extract to your desired location
-3. Open terminal/command prompt in the project folder
-4. Follow the virtual environment and dependency installation steps above
+## Dependencies
 
-## 📦 Dependencies
+Pinned in [`requirements.txt`](../requirements.txt):
 
-### Core Dependencies
-```
-stable-baselines3>=2.0.0    # Reinforcement learning framework
-gymnasium>=0.28.0           # Environment interface
-pygame>=2.1.0               # Game engine
-numpy>=1.21.0               # Numerical computing
-matplotlib>=3.5.0           # Plotting and visualization
-```
+- `pygame==2.6.1` — game engine and rendering
+- `numpy>=1.24.3` — numerical arrays and observation vectors
+- `stable-baselines3[extra]>=2.7.0` — DQN implementation and PyTorch backend
+- `gymnasium>=1.2.0` — RL environment interface
+- `matplotlib>=3.10.0` — training and evaluation plots
+- `tensorboard>=2.20.0` — training metrics logging
+- `imageio>=2.30`, `imageio-ffmpeg>=0.4` — optional, only needed for `scripts/make_demo_video.py`
 
-### Optional Dependencies
-```
-tensorboard>=2.10.0         # Training visualization
-jupyter>=1.0.0              # Notebook support (for analysis)
-pytest>=7.0.0               # Testing framework
-```
+Optional for tests and ONNX export:
 
-## 🔧 Detailed Setup
-
-### Step 1: Python Installation
-If you don't have Python installed:
-
-**Windows:**
-1. Download Python from [python.org](https://python.org)
-2. Run installer and check "Add Python to PATH"
-3. Verify: `python --version`
-
-**macOS:**
 ```bash
-# Using Homebrew (recommended)
-brew install python
-
-# Or download from python.org
+pip install pytest onnx onnxruntime
 ```
 
-**Linux (Ubuntu/Debian):**
+## Verify Installation
+
+Run the headless smoke tests:
+
 ```bash
-sudo apt update
-sudo apt install python3 python3-pip python3-venv
+# Linux/macOS headless:
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy python -m pytest tests/ -v
+
+# Or evaluate the shipped model without a window:
+python run.py --eval --episodes 5
 ```
 
-### Step 2: Virtual Environment (Recommended)
+Run the quick-start example or watch the shipped model play:
+
 ```bash
-# Create virtual environment
-python -m venv flappy_env
-
-# Activate it
-# Windows:
-flappy_env\Scripts\activate
-# macOS/Linux:
-source flappy_env/bin/activate
-
-# Verify activation (should show virtual env name)
-which python  # macOS/Linux
-where python   # Windows
+python run.py
+python examples/quick_start.py --headless
 ```
 
-### Step 3: Install Dependencies
+Evaluate the pre-trained model explicitly:
+
 ```bash
-# Upgrade pip first
-pip install --upgrade pip
-
-# Install all dependencies
-pip install -r requirements.txt
-
-# Verify installation
-python -c "import stable_baselines3; print('✅ SB3 installed')"
-python -c "import pygame; print('✅ Pygame installed')"
+python scripts/evaluate_agent.py models/best_model.zip --quick --episodes 5
 ```
 
-## 🧪 Verify Installation
+Serve the ONNX browser demo locally:
 
-### Quick Test
 ```bash
-# Test the environment
-python -c "
-import sys
-sys.path.append('src')
-from flappy_bird_env import FlappyBirdEnv
-env = FlappyBirdEnv()
-print('✅ Environment created successfully')
-"
-
-# Test a quick training run
-python examples/quick_start.py
+python run.py --web
 ```
 
-### Run Pre-trained Model
-```bash
-# If you have a pre-trained model
-python scripts/evaluate_agent.py logs/best_model.zip --quick
-```
+## Troubleshooting
 
-## 🐛 Troubleshooting
-
-### Common Issues
-
-#### 1. Import Errors
-```bash
-# Error: ModuleNotFoundError: No module named 'stable_baselines3'
-# Solution: Make sure virtual environment is activated and dependencies installed
-pip install -r requirements.txt
-```
-
-#### 2. Pygame Issues
-```bash
-# Error: pygame.error: No available video device
-# Solution: For headless systems, set SDL_VIDEODRIVER
-export SDL_VIDEODRIVER=dummy  # Linux/macOS
-set SDL_VIDEODRIVER=dummy     # Windows
-```
-
-#### 3. CUDA/GPU Issues
-```bash
-# Check if CUDA is available
-python -c "import torch; print(f'CUDA available: {torch.cuda.is_available()}')"
-
-# If CUDA not available, training will use CPU (slower but works)
-```
-
-#### 4. Permission Errors
-```bash
-# On Linux/macOS, you might need:
-chmod +x scripts/*.py
-chmod +x examples/*.py
-```
-
-### Platform-Specific Issues
-
-#### Windows
-- **Path Issues**: Use forward slashes or raw strings in Python
-- **Long Path Names**: Enable long path support in Windows settings
-- **Antivirus**: Whitelist the project folder if needed
-
-#### macOS
-- **Homebrew**: Install Homebrew first for easier package management
-- **Xcode Tools**: `xcode-select --install` if compilation errors occur
-
-#### Linux
-- **Display**: Install `xvfb` for headless systems: `sudo apt install xvfb`
-- **Audio**: Install `pulseaudio` if audio issues: `sudo apt install pulseaudio`
-
-## 🔄 Updating
-
-### Update Dependencies
-```bash
-# Activate virtual environment first
-pip install --upgrade -r requirements.txt
-```
-
-### Update Project
-```bash
-# If using git
-git pull origin main
-
-# If downloaded ZIP, download new version and replace files
-```
-
-## 🧹 Uninstallation
-
-### Remove Virtual Environment
-```bash
-# Deactivate first
-deactivate
-
-# Remove virtual environment folder
-rm -rf flappy_env  # Linux/macOS
-rmdir /s flappy_env  # Windows
-```
-
-### Remove Project
-```bash
-# Simply delete the project folder
-rm -rf flappy-bird-ai  # Linux/macOS
-rmdir /s flappy-bird-ai  # Windows
-```
-
-## 💡 Tips for Success
-
-1. **Always use virtual environments** to avoid dependency conflicts
-2. **Keep dependencies updated** for latest features and bug fixes
-3. **Check system requirements** before installation
-4. **Test installation** with the quick start example
-5. **Read error messages carefully** - they usually contain the solution
-
-## 📞 Getting Help
-
-If you encounter issues:
-
-1. **Check this guide** for common solutions
-2. **Search existing issues** on GitHub
-3. **Create a new issue** with:
-   - Your operating system
-   - Python version (`python --version`)
-   - Error message (full traceback)
-   - Steps to reproduce
-
-## ✅ Installation Checklist
-
-- [ ] Python 3.8+ installed
-- [ ] Virtual environment created and activated
-- [ ] Dependencies installed successfully
-- [ ] Quick test passed
-- [ ] Example script runs without errors
-- [ ] Ready to train and evaluate models!
-
----
-
-**Happy coding! 🚀**
+- **`pygame.error: No available video device`**: On headless Linux servers, set `SDL_VIDEODRIVER=dummy` and `SDL_AUDIODRIVER=dummy` (or run under `xvfb-run -a`).
+- **CUDA availability**: Check GPU support with `python -c "import torch; print(torch.cuda.is_available())"`. Training and evaluation automatically fall back to CPU when CUDA is unavailable.
+- **Browser demo doesn't load the ONNX model**: Open via `python run.py --web` (`http://127.0.0.1:8000/game_demo.html`) rather than `file://`, because browsers block `fetch()` of `.onnx` files over `file://`.

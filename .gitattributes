@@ -1,0 +1,3 @@
+* text=auto eol=lf
+web_models/*.html linguist-vendored
+web_models/*.js linguist-vendored

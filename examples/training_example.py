@@ -2,87 +2,96 @@
 """
 Training Example - Flappy Bird AI Agent
 
-This script demonstrates different training configurations and
-how to monitor training progress.
+Demonstrates training with the preset configurations from scripts/train_agent.py
+and running a quick evaluation afterward.
 
 Usage:
-    python examples/training_example.py [--config CONFIG]
+    python examples/training_example.py [--config CONFIG] [--timesteps N]
 """
 
 import argparse
 import os
 import sys
 
-# Add src directory to path
-sys.path.append(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'src'))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from dqn_agent import FlappyBirdDQNAgent
+from train_agent import TRAINING_CONFIGS
+
 
 def main():
-    """Training example with different configurations"""
+    """Training example with preset configurations."""
     parser = argparse.ArgumentParser(description="Training Example")
-    parser.add_argument("--config", choices=["quick", "standard", "intensive"], 
-                       default="quick", help="Training configuration")
+    parser.add_argument(
+        "--config",
+        choices=["quick", "standard", "intensive"],
+        default="quick",
+        help="Training configuration preset",
+    )
+    parser.add_argument(
+        "--timesteps",
+        type=int,
+        default=None,
+        help="Optional override for total training timesteps",
+    )
+    parser.add_argument(
+        "--episodes",
+        type=int,
+        default=5,
+        help="Evaluation episodes to run after training",
+    )
     args = parser.parse_args()
-    
-    print(f"🎯 Flappy Bird AI - Training Example ({args.config})")
+
+    preset = TRAINING_CONFIGS[args.config].copy()
+    total_timesteps = args.timesteps if args.timesteps is not None else preset["total_timesteps"]
+    save_freq = min(preset["save_freq"], max(100, total_timesteps))
+
+    session_dir = os.path.join(ROOT, "training_sessions", f"example_{args.config}")
+    model_dir = os.path.join(session_dir, "models")
+    log_dir = os.path.join(session_dir, "logs")
+    tb_dir = os.path.join(session_dir, "tensorboard_logs")
+
+    print(f"Flappy Bird AI - Training Example ({args.config})")
     print("=" * 50)
-    
-    # Initialize agent
-    agent = FlappyBirdDQNAgent()
-    
-    # Training configurations
-    configs = {
-        "quick": {
-            "timesteps": 10000,
-            "description": "Quick training for testing (2-3 minutes)"
-        },
-        "standard": {
-            "timesteps": 100000,
-            "description": "Standard training for good performance (20-30 minutes)"
-        },
-        "intensive": {
-            "timesteps": 500000,
-            "description": "Intensive training for best performance (1-2 hours)"
-        }
-    }
-    
-    config = configs[args.config]
-    print(f"📋 Configuration: {config['description']}")
-    print(f"🕐 Estimated time: {config['description'].split('(')[1].split(')')[0]}")
-    print(f"🔢 Total timesteps: {config['timesteps']:,}")
+    print(f"Description     : {preset['description']}")
+    print(f"Total timesteps : {total_timesteps:,}")
+    print(f"Session dir     : {os.path.relpath(session_dir, ROOT)}")
     print()
-    
-    # Start training
-    print("🚀 Starting training...")
-    print("💡 Tip: Monitor progress with TensorBoard:")
-    print("   tensorboard --logdir=training_sessions/")
+
+    agent = FlappyBirdDQNAgent(
+        learning_rate=preset["learning_rate"],
+        buffer_size=preset["buffer_size"],
+        learning_starts=min(preset["learning_starts"], max(50, total_timesteps // 4)),
+        batch_size=preset["batch_size"],
+        target_update_interval=preset["target_update_interval"],
+        exploration_fraction=preset["exploration_fraction"],
+        tensorboard_log=tb_dir,
+        model_dir=model_dir,
+        log_dir=log_dir,
+    )
+
+    print("Starting training...")
+    print("Tip: Monitor progress with TensorBoard:")
+    print(f"   tensorboard --logdir={tb_dir}")
     print()
-    
-    agent.train(total_timesteps=config["timesteps"], config=args.config)
-    
-    print("✅ Training completed!")
-    print()
-    
-    # Quick evaluation
-    print("🧪 Running quick evaluation...")
-    rewards, scores = agent.evaluate(num_episodes=5, render=False)
-    
-    print(f"📊 Results:")
-    print(f"   Average Score: {sum(scores) / len(scores):.1f}")
-    print(f"   Best Score: {max(scores)}")
-    print(f"   Average Reward: {sum(rewards) / len(rewards):.2f}")
-    print()
-    
-    # Save model
-    model_name = f"{args.config}_trained_model.zip"
-    os.makedirs("models", exist_ok=True)
-    agent.save_model(f"models/{model_name}")
-    print(f"💾 Model saved to models/{model_name}")
-    
-    print()
-    print("🎮 To test your trained model:")
-    print(f"   python scripts/evaluate_agent.py models/{model_name} --live-demo 3")
+
+    agent.train(total_timesteps=total_timesteps, save_freq=save_freq)
+    print("Training completed!\n")
+
+    print("Running evaluation...")
+    rewards, scores = agent.evaluate(num_episodes=args.episodes, render=False)
+    print("Results:")
+    print(f"   Average Score  : {sum(scores) / len(scores):.1f}")
+    print(f"   Best Score     : {max(scores)}")
+    print(f"   Average Reward : {sum(rewards) / len(rewards):.2f}\n")
+
+    saved_path = os.path.join(model_dir, f"{args.config}_trained_model.zip")
+    agent.save_model(saved_path)
+    print("\nTo watch the trained model play:")
+    print(f"   python scripts/evaluate_agent.py {os.path.relpath(saved_path, ROOT)} --live-demo 3")
+
 
 if __name__ == "__main__":
     main()

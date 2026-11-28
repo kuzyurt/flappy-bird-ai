@@ -8,7 +8,6 @@
     <meta name="apple-mobile-web-app-title" content="Flappy AI">
     <meta name="theme-color" content="#3b82f6">
     <meta name="msapplication-TileColor" content="#3b82f6">
-    <meta name="msapplication-config" content="browserconfig.xml">
     
     <!-- PWA Manifest -->
     <link rel="manifest" href="manifest.json">
@@ -18,9 +17,9 @@
     <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDE4MCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiByeD0iMjAiIGZpbGw9IiMzYjgyZjYiLz4KPHN2ZyB4PSI0NSIgeT0iNDUiIHdpZHRoPSI5MCIgaGVpZ2h0PSI5MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Ik0xMiAyQzEzLjEgMiAxNCAyLjkgMTQgNFY4SDE4QzE5LjEgOCAyMCA4LjkgMjAgMTBWMTRIMTZWMThDMTYgMTkuMSAxNS4xIDIwIDE0IDIwSDEwVjE2SDZDNC45IDE2IDQgMTUuMSA0IDE0VjEwQzQgOC45IDQuOSA4IDYgOEgxMFY0QzEwIDIuOSAxMC45IDIgMTIgMloiLz4KPHN2Zz4KPC9zdmc+">
     
     <!-- SEO and Social Media -->
-    <meta name="description" content="Experience advanced deep reinforcement learning in action. Watch as our DQN agent navigates through obstacles with superhuman precision.">
+    <meta name="description" content="Experience deep reinforcement learning in action with our Flappy Bird DQN agent.">
     <meta name="keywords" content="flappy bird, AI, machine learning, deep learning, reinforcement learning, DQN, neural network, game">
-    <meta name="author" content="Flappy Bird AI Team">
+    <meta name="author" content="Abdussamed Kuzyurt">
     
     <!-- Open Graph -->
     <meta property="og:title" content="Flappy Bird AI - Neural Network Powered">
@@ -41,7 +40,10 @@
     <style>
         :root {
             --primary-color: #4facfe;
+            --primary: #4facfe;
+            --primary-dark: #3b82f6;
             --accent-color: #00f2fe;
+            --border-color: rgba(255, 255, 255, 0.15);
             --dark-bg: #0f172a;
             --dark-surface: #1e293b;
             --dark-surface-elevated: #334155;
@@ -1333,7 +1335,7 @@
         }
     </style>
 </head>
-<body data-lang="de">
+<body data-lang="en">
     <!-- Accessibility Skip Links -->
     <a href="#main-content" class="accessibility-skip-link">Skip to main content</a>
     <a href="#game-controls" class="accessibility-skip-link">Skip to game controls</a>
@@ -1455,7 +1457,7 @@
             const availableHeight = Math.max(0, gameSection.clientHeight - controls.offsetHeight - gap);
             const availableWidth = gameSection.clientWidth;
 
-            // Maintain width:height = 2:3 (same as canvas 300x450)
+            // Maintain width:height = 2:3 (matches canvas 400x600)
             const ratio = 2 / 3;
             const maxWidthByHeight = availableHeight * ratio;
             const targetWidth = Math.max(160, Math.min(availableWidth, maxWidthByHeight));
@@ -1466,25 +1468,7 @@
         }
 
         // Initialize size when page loads
-        document.addEventListener('DOMContentLoaded', () => {
-            resizeGame();
-
-            // i18n: README language toggle
-            const modal = document.getElementById('readmeModal');
-            const btnDE = document.getElementById('btnDE');
-            const btnEN = document.getElementById('btnEN');
-            if (modal && btnDE && btnEN) {
-                const setLang = (lang) => {
-                    modal.setAttribute('data-lang', lang);
-                    btnDE.classList.toggle('active', lang === 'de');
-                    btnEN.classList.toggle('active', lang === 'en');
-                    btnDE.setAttribute('aria-pressed', String(lang === 'de'));
-                    btnEN.setAttribute('aria-pressed', String(lang === 'en'));
-                };
-                btnDE.addEventListener('click', () => setLang('de'));
-                btnEN.addEventListener('click', () => setLang('en'));
-            }
-        });
+        document.addEventListener('DOMContentLoaded', resizeGame);
 
         // Update size on viewport changes
         window.addEventListener('resize', resizeGame);
@@ -2308,15 +2292,6 @@
                 fontLink.as = 'style';
                 fontLink.onload = function() { this.rel = 'stylesheet'; };
                 document.head.appendChild(fontLink);
-                
-                // Preload critical scripts
-                if ('serviceWorker' in navigator) {
-                    const scriptLink = document.createElement('link');
-                    scriptLink.rel = 'preload';
-                    scriptLink.href = './sw.js';
-                    scriptLink.as = 'script';
-                    document.head.appendChild(scriptLink);
-                }
             }
 
             // Memory management
@@ -2417,9 +2392,8 @@
                             break;
                             
                         case 'Enter':
-                        case ' ':
-                            // Activate focused element
-                            if (document.activeElement && document.activeElement.click) {
+                            // Activate focused non-button control if needed; leave Space for game flap
+                            if (document.activeElement && document.activeElement !== document.body && document.activeElement.tagName !== 'BUTTON' && document.activeElement.click) {
                                 e.preventDefault();
                                 document.activeElement.click();
                             }
@@ -2427,10 +2401,10 @@
                             
                         case 'Escape':
                             // Close modals or return to main content
-                            const modal = document.querySelector('.stats-modal.show');
+                            const modal = document.querySelector('.modal.show');
                             if (modal) {
                                 modal.classList.remove('show');
-                                document.querySelector('.btn[onclick*="stats"]')?.focus();
+                                document.getElementById('settingsBtn')?.focus();
                             }
                             break;
                             
@@ -2481,10 +2455,10 @@
                 const elements = [
                     { selector: '.game-container', label: 'Flappy Bird Game Area', description: 'Main game canvas where the bird flies through pipes' },
                     { selector: '.controls', label: 'Game Controls', description: 'Buttons to control the game' },
-                    { selector: '.btn[onclick*="start"]', label: 'Start Game', description: 'Begin playing Flappy Bird' },
-                    { selector: '.btn[onclick*="stop"]', label: 'Stop Game', description: 'End the current game session' },
-                    { selector: '.btn[onclick*="stats"]', label: 'View Statistics', description: 'Open game statistics and performance data' },
-                    { selector: '.stats-modal', label: 'Statistics Modal', description: 'Detailed game statistics and AI performance metrics' }
+                    { selector: '#btnStart', label: 'Start Game', description: 'Begin or pause Flappy Bird' },
+                    { selector: '#btnReset', label: 'Reset Game', description: 'Reset the current game session' },
+                    { selector: '#settingsBtn', label: 'Settings', description: 'Open speed and repository settings' },
+                    { selector: '#settingsModal', label: 'Settings Modal', description: 'Simulation speed and repository links' }
                 ];
                 
                 elements.forEach(({ selector, label, description }) => {
@@ -2543,14 +2517,16 @@
             }
 
             announceGameState() {
-                // Monitor game state changes and announce them
                 const observer = new MutationObserver((mutations) => {
                     mutations.forEach((mutation) => {
                         if (mutation.type === 'childList' || mutation.type === 'characterData') {
-                            // Check for score changes
-                            const scoreElement = document.querySelector('.score');
-                            if (scoreElement && mutation.target.contains && mutation.target.contains(scoreElement)) {
-                                this.announce(`Score: ${scoreElement.textContent}`);
+                            const aiScoreEl = document.getElementById('aiScore');
+                            const playerScoreEl = document.getElementById('playerScore');
+                            if (aiScoreEl && (mutation.target === aiScoreEl || aiScoreEl.contains(mutation.target))) {
+                                this.announce(`AI Score: ${aiScoreEl.textContent}`);
+                            }
+                            if (playerScoreEl && (mutation.target === playerScoreEl || playerScoreEl.contains(mutation.target))) {
+                                this.announce(`Player Score: ${playerScoreEl.textContent}`);
                             }
                         }
                     });
@@ -2648,10 +2624,10 @@
 
             processVoiceCommand(command) {
                 const commands = {
-                    'start game': () => document.querySelector('.btn[onclick*="start"]')?.click(),
-                    'stop game': () => document.querySelector('.btn[onclick*="stop"]')?.click(),
-                    'show stats': () => document.querySelector('.btn[onclick*="stats"]')?.click(),
-                    'hide stats': () => document.querySelector('.stats-modal.show')?.classList.remove('show'),
+                    'start game': () => document.getElementById('btnStart')?.click(),
+                    'stop game': () => document.getElementById('btnReset')?.click(),
+                    'show stats': () => document.getElementById('settingsBtn')?.click(),
+                    'hide stats': () => document.getElementById('closeSettings')?.click(),
                     'high contrast on': () => this.enableHighContrast(),
                     'high contrast off': () => this.disableHighContrast(),
                     'help': () => this.announceHelp()
@@ -2901,13 +2877,11 @@
           chips.forEach(btn => { if (btn.id.includes(targetIdSuffix)) btn.classList.add('chip-active'); });
         }
         function setSpeed(v) {
+          if (typeof window.setSimSpeed === 'function') {
+            window.setSimSpeed(v);
+            return;
+          }
           window.speedMultiplier = v;
-          // Update slider and label if present
-          const speedControl = document.getElementById('speedControl');
-          const speedValue = document.getElementById('speedValue');
-          if (speedControl) speedControl.value = v;
-          if (speedValue) speedValue.textContent = `${parseFloat(v.toFixed(2))}x`;
-
           const settingsChips = ['speed05_settings','speed1_settings','speed2_settings','speed5_settings']
             .map(id => document.getElementById(id))
             .filter(Boolean);
@@ -2928,15 +2902,6 @@
         if (speed1s) speed1s.addEventListener('click', () => setSpeed(1));
         if (speed2s) speed2s.addEventListener('click', () => setSpeed(2));
         if (speed5s) speed5s.addEventListener('click', () => setSpeed(5));
-
-        const speed05 = document.getElementById('speed05');
-        const speed1 = document.getElementById('speed1');
-        const speed2 = document.getElementById('speed2');
-        const speed5 = document.getElementById('speed5');
-        if (speed05) speed05.addEventListener('click', () => setSpeed(0.5));
-        if (speed1) speed1.addEventListener('click', () => setSpeed(1));
-        if (speed2) speed2.addEventListener('click', () => setSpeed(2));
-        if (speed5) speed5.addEventListener('click', () => setSpeed(5));
       });
     </script>
 
