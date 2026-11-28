@@ -16,8 +16,9 @@ pipe passed, `-1` on death, `0` otherwise), which stays more stable than
 rewarding every survived frame.
 
 In headless evaluation (`python run.py --eval`), the shipped model
-(`models/best_model.zip`) averages around ~13–30+ pipes depending on pipe
-spawns, with longer runs reaching 50–65+.
+(`models/best_model.zip`) scores around 45–65 pipes. Pipe speed rises with
+every pipe passed, so a round ends once the pace outruns the policy; that,
+not unlucky spawns, sets the range.
 
 ## Run it
 
